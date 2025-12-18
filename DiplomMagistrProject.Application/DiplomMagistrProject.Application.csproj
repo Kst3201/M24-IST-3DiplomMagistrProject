@@ -1,0 +1,74 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Models\DriveCapacityEntity.cs" />
+    <Compile Remove="Models\DriveConnectionInterfaceEntity.cs" />
+    <Compile Remove="Models\DriveEntity.cs" />
+    <Compile Remove="Models\DriveSpeedDataTransferEntity.cs" />
+    <Compile Remove="Models\GPUCountRasterizationBlocksEntity.cs" />
+    <Compile Remove="Models\GPUCountRTCoresEntity.cs" />
+    <Compile Remove="Models\GPUCountTensorCoresEntity.cs" />
+    <Compile Remove="Models\GPUCountTexturerBlocksEntity.cs" />
+    <Compile Remove="Models\GPUCountUniversalProcessorsEntity.cs" />
+    <Compile Remove="Models\GPUEntity.cs" />
+    <Compile Remove="Models\GPUFrequencyEntity.cs" />
+    <Compile Remove="Models\HistoryPCEntity.cs" />
+    <Compile Remove="Models\HistoryPCEntity1.cs" />
+    <Compile Remove="Models\MBCountM2SlotsEntity.cs" />
+    <Compile Remove="Models\MBCountPCIEX16SlotsEntity.cs" />
+    <Compile Remove="Models\MBCountSATASlotsEntity.cs" />
+    <Compile Remove="Models\MBRAMFrequecyEntity.cs" />
+    <Compile Remove="Models\MBRAMSlotsCountiesEntity.cs" />
+    <Compile Remove="Models\MBRAMValueEntity.cs" />
+    <Compile Remove="Models\MBSizeEntity.cs" />
+    <Compile Remove="Models\MotherboardEntity.cs" />
+    <Compile Remove="Models\PCEntity.cs" />
+    <Compile Remove="Models\PCIEInterfaceEntity.cs" />
+    <Compile Remove="Models\RAMCountModulesEntity.cs" />
+    <Compile Remove="Models\RAMEntity.cs" />
+    <Compile Remove="Models\RAMFrequencyEntity.cs" />
+    <Compile Remove="Models\RAMSingleModuleCapacityEntity.cs" />
+    <Compile Remove="Models\RAMTypeEntity.cs" />
+    <Compile Remove="Models\RoleEntity.cs" />
+    <Compile Remove="Models\UserEntity.cs" />
+    <Compile Remove="Models\VCCapacityVideoMemoryEntity.cs" />
+    <Compile Remove="Models\VCCountMonitorsEntity.cs" />
+    <Compile Remove="Models\VCMemoryFrequencyEntity.cs" />
+    <Compile Remove="Models\VCThroughputCapacityEntity.cs" />
+    <Compile Remove="Models\VideoCardEntity.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Analyzers" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.OpenApi" Version="3.0.2" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.22" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.0.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="ViewModels\Business\PCComponents\Motherboard\" />
+    <Folder Include="ViewModels\Business\PCComponents\VideoCard\GPU\" />
+    <Folder Include="Views\Business\" />
+  </ItemGroup>
+
+</Project>

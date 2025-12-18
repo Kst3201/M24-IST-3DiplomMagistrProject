@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "Автоматическая сборка ПК";
+}
+<div class="sidebar" id="sidebar">
+    <!-- Логотип/Заголовок -->
+    <div class="sidebar-brand">
+        <div class="brand-title">
+            <i class="fas fa-cogs nav-icon"></i>
+            <span>Инвентарная система</span>
+        </div>
+    </div>
+
+    <!-- Основное меню -->
+    <ul class="sidebar-nav">
+        <!-- Главная -->
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="PCBuildController" asp-action="Index">
+                <i class="fas fa-home nav-icon"></i>
+                <span>Главная</span>
+            </a>
+        </li>
+
+        <!-- Комплектующие -->
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="ComponentsController" asp-action="Index">
+                <i class="fas fa-microchip nav-icon"></i>
+                <span>Комплектующие</span>
+            </a>
+        </li>
+
+        <!-- Роли -->
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="RoleController" asp-action="Index">
+                <i class="fas fa-user-tag nav-icon"></i>
+                <span>Роли</span>
+            </a>
+        </li>
+
+        <!-- Разделитель или заголовок -->
+        <li class="nav-item" style="padding: 15px 20px 5px; font-size: 0.9rem; color: rgba(255,255,255,0.6);">
+            <i class="fas fa-plus-circle nav-icon"></i>
+            <span>Быстрые действия</span>
+        </li>
+
+        <!-- Добавить комплектующее -->
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="ComponentsController" asp-action="Create">
+                <i class="fas fa-plus-circle nav-icon"></i>
+                <span>Добавить комплектующее</span>
+            </a>
+        </li>
+
+        <!-- Добавить роль -->
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="RoleController" asp-action="Create">
+                <i class="fas fa-user-plus nav-icon"></i>
+                <span>Добавить роль</span>
+            </a>
+        </li>
+
+       @*  <!-- Профиль -->
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Profile" asp-action="Index">
+                <i class="fas fa-user-cog nav-icon"></i>
+                <span>Профиль</span>
+            </a>
+        </li> *@
+
+        <!-- Разделитель перед выходом -->
+        <li class="nav-item" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <!-- Выход -->
+            <form asp-controller="AuthController" asp-action="Logout" method="post" id="logout-form">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-link logout"
+                        style="background: none; border: none; width: 100%; text-align: left; cursor: pointer;">
+                    <i class="fas fa-sign-out-alt nav-icon"></i>
+                    <span>Выйти</span>
+                </button>
+            </form>
+        </li>
+    </ul>
+
+    <!-- Блок с пользователем (статичный или с проверкой авторизации) -->
+    <div class="sidebar-user">
+        <div class="user-info">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="user-details">
+                <div class="user-name">Пользователь системы</div>
+                <div class="user-role">Администратор</div>
+            </div>
+        </div>
+    </div>
+</div>

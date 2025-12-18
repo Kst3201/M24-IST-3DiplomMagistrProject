@@ -1,0 +1,48 @@
+﻿@using DiplomMagistrProject.Application.ViewModels.Auth
+@model UserRegistViewModel
+
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h2 class="card-title mb-0">
+                        <i class="bi bi-box-arrow-in-right"></i> Регистрация
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Register" method="post">
+                        <div class="mb-3">
+                            <label for="login" class="form-label">Логин</label>
+                            <input asp-for="Login" class="form-control"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Пароль</label>
+                            <input asp-for="Password" class="form-control"/>
+                        </div>
+                        <dib class="mb-3">
+                            <label for="role=" class="form-label">Роль:</label>"
+                            <select asp-for="RoleID" asp-items="@(new SelectList(Model.RoleList, "ID", "Name"))">
+                                <option value="">-- Выберите роль --</option>
+                            </select>
+                        </dib>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger">@ViewBag.Error</div>
+                        }
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">Зарегистрироваться</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
