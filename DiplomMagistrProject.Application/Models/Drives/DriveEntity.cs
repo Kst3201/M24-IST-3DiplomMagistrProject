@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiplomMagistrProject.Application.Models.Drives
+namespace DiplomMagistrProject.Application.Models.Components.Drives
 {
-    public class DriveEntity : ScoredEntity, IComponentEntity
+    public class DriveEntity : IComponentEntity
     {
         public int ID { get; set; }
 
@@ -32,6 +32,8 @@ namespace DiplomMagistrProject.Application.Models.Drives
         public int ConnectorInterfaceID { get; set; }
 
         public DriveConnectionInterfaceEntity ConnectorInterface { get; set; } = null!;
+        public int PriceID { get; set; }
+        public DrivePriceEntity Price { get; set; } = null!;
 
         public List<PCEntity> PCs { get; set; } = [];
     }

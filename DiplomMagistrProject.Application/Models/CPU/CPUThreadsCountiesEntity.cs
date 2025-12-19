@@ -1,4 +1,4 @@
-﻿namespace DiplomMagistrProject.Application.Models.CPU
+﻿namespace DiplomMagistrProject.Application.Models.Components.CPU
 {
     public class CPUThreadsCountiesEntity : IntValueScoredEntity
     {

@@ -1,19 +1,17 @@
-﻿using DiplomMagistrProject.Application.Models.Drives;
-using DiplomMagistrProject.Application.Models.Motherboard;
-using DiplomMagistrProject.Application.Services.Drive;
-
-namespace DiplomMagistrProject.Application.Services.Motherboard
+﻿namespace DiplomMagistrProject.Application.Services.Motherboard
 {
     public interface IMotherboardService
     {
-        Task Add(MotherboardDTO viewModel);
+        Task<MotherboardDTO> Add(MotherboardDTO viewModel);
 
-        Task<IEnumerable<MotherboardEntity>> GetAll();
+        Task<IEnumerable<MotherboardDTO>> GetAll();
 
-        Task<MotherboardEntity?> GetByID(int id);
+        Task<IEnumerable<MotherboardDTO>> GetAllSearch(string searchTerm);
+
+        Task<MotherboardDTO> GetByID(int id);
 
         Task Remove(int id);
 
-        Task Update(MotherboardDTO viewModel);
+        Task<MotherboardDTO> Update(MotherboardDTO viewModel);
     }
 }

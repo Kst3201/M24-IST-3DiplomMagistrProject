@@ -13,6 +13,11 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
             _roleService = roleService;
         }
 
+        public async Task<IActionResult> Index()
+        {
+            return View();
+        }
+
         public async Task<IActionResult> Add(RoleAddViewModel viewModel)
         {
 

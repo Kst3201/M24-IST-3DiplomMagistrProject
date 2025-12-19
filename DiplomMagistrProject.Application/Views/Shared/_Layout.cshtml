@@ -1,4 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    var isLoggingPage = currentController == "Auth" && currentAction == "Login";
+    var isRegisterPage = currentController == "Auth" && currentAction == "Register";
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -11,29 +20,68 @@
     <link rel="stylesheet" href="~/DiplomMagistrProject.Application.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">DiplomMagistrProject.Application</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                @* <a class="navbar-brand" asp-area="" asp-controller="PCBuild" asp-action="Index">Главная</a> *@
+                @* <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                </button> *@
+                <div class="navbar-collapse collapse d-sm-inline-flex align-content-center">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="PCBuild" asp-action="Index">
                                 <i class="fas fa-home"></i>
                                 <span>Главная</span>
                             </a>
-                        </li> <!-- Только для админов -->
-                        @if (User.IsInRole("Admin"))
+                        </li>
+                        <!-- Только для админов -->
+                        @if (User.IsInRole("admin"))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="ComponentsController" asp-action="Index">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                     Комплектующие
                                 </a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="CPU" asp-action="Index">
+                                            Процессоры
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Drive" asp-action="Index">
+                                            Накопители
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="GPU" asp-action="Index">
+                                            Видеочипы
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Motherboard" asp-action="Index">
+                                            Материнские платы
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="RAM" asp-action="Index">
+                                            Оперативная память
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="RAMType" asp-action="Index">
+                                            Типы оперативной памяти
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="VideoCard" asp-action="Index">
+                                            Видеокарты
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
 
                             <li class="nav-item dropdown">
@@ -42,28 +90,58 @@
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li>
-                                        <a class="dropdown-item" asp-controller="RoleController" asp-action="Index">
+                                        <a class="dropdown-item" asp-controller="Role" asp-action="Index">
                                             Роли
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" asp-controller="UserController" asp-action="Index">
+                                        <a class="dropdown-item" asp-controller="User" asp-action="Index">
                                             Пользователи
                                         </a>
                                     </li>
                                 </ul>
                             </li>
                         }
-
-                        <li class="nav-item">
-                            <form action="/AuthController/Logout" method="post">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="nav-link logout">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    <span>Выйти</span>
-                                </button>
-                            </form>
-                        </li>
+                    </ul>
+                </div>
+                <div class="d-flex align-content-lg-end">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item">
+                                <form asp-controller="Auth" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-link nav-link logout-link">
+                                        <span>Выйти</span>
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            @if (!isLoggingPage)
+                            {
+                                <li class="nav-item">
+                                    <form asp-controller="Auth" asp-action="Login" method="get">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-link nav-link logout-link">
+                                            <span>Войти</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            }
+                            @if (isLoggingPage)
+                            {
+                                <li class="nav-item">
+                                    <form asp-controller="Auth" asp-action="Register" method="get">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-link nav-link logout-link">
+                                            <span>Зарегистрироваться</span>
+                                        </button>
+                                    </form>
+                                </li>   
+                            }
+                        }
                     </ul>
                 </div>
             </div>

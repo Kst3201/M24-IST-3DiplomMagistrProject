@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.RAMs;
+﻿using DiplomMagistrProject.Application.Models.Components.RAMs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

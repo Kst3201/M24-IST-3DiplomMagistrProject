@@ -15,24 +15,6 @@ namespace DiplomMagistrProject.Application.Data.Configurations.Service
 
             builder.Property(x => x.Name)
                 .IsRequired();
-            builder.Property(x => x.HasCreateItemRight)
-                .IsRequired()
-                .HasDefaultValue(false);
-            builder.Property(x => x.HasRemoveItemRight)
-                .IsRequired()
-                .HasDefaultValue(false);
-            builder.Property(x => x.HasCreateUserRight)
-                .IsRequired()
-                .HasDefaultValue(false);
-            builder.Property(x => x.HasRemoveUserRight)
-                .IsRequired()
-                .HasDefaultValue(false);
-            builder.Property(x => x.HasBanUserRight)
-                .IsRequired()
-                .HasDefaultValue(false);
-            builder.Property(x => x.HasViewHiddenRight)
-                .IsRequired()
-                .HasDefaultValue(false);
 
             builder.HasMany(x => x.Users)
                 .WithOne(y => y.Role)

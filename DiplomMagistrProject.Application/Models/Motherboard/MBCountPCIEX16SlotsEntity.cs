@@ -1,5 +1,4 @@
-﻿
-namespace DiplomMagistrProject.Application.Models.Motherboard
+﻿namespace DiplomMagistrProject.Application.Models.Components.Motherboard
 {
     public class MBCountPCIEX16SlotsEntity : IntValueScoredEntity
     {

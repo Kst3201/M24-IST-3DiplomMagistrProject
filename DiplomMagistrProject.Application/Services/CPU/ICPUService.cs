@@ -1,19 +1,20 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
-using DiplomMagistrProject.Application.ViewModels.Buisness.PCComponents.CPU;
+﻿
+using DiplomMagistrProject.Application.ViewModels.Business.PCComponents.CPU;
 
 namespace DiplomMagistrProject.Application.Services.CPU
 {
     public interface ICPUService
     {
-        Task Add(CPUDTO cpu);
+        Task<CPUDTO> Add(CPUDTO cpu);
 
-        Task<IEnumerable<CPUEntity>> GetAll();
+        Task<IEnumerable<CPUDTO>> GetAll();
+        Task<List<CPUDTO>> GetAllAsync(string searchTerm);
 
-        Task<CPUEntity?> GetByID(int id);
+        Task<CPUDTO> GetByID(int id);
 
         Task Remove(int id);
 
-        Task Update(CPUDTO cpu);
+        Task<CPUDTO> Update(CPUDTO cpu);
 
     }
 }

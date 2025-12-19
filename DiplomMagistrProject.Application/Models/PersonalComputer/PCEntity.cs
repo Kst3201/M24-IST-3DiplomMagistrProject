@@ -1,8 +1,8 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
-using DiplomMagistrProject.Application.Models.Drives;
-using DiplomMagistrProject.Application.Models.Motherboard;
-using DiplomMagistrProject.Application.Models.RAMs;
-using DiplomMagistrProject.Application.Models.VideoCards;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.Drives;
+using DiplomMagistrProject.Application.Models.Components.Motherboard;
+using DiplomMagistrProject.Application.Models.Components.RAMs;
+using DiplomMagistrProject.Application.Models.Components.VideoCards;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace DiplomMagistrProject.Application.Models.PersonalComputer
 {
-    public class PCEntity : ScoredEntity
+    public class PCEntity
     {
         public int ID { get; set; }
         public int CPUID { get; set; }

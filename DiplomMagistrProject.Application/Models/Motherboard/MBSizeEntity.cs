@@ -1,7 +1,6 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
-namespace DiplomMagistrProject.Application.Models.Motherboard
+namespace DiplomMagistrProject.Application.Models.Components.Motherboard
 {
     public class MBSizeEntity : IEntityWithName
     {

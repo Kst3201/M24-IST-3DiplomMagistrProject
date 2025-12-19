@@ -1,6 +1,6 @@
 ﻿using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Models;
-using DiplomMagistrProject.Application.Models.Motherboard;
+using DiplomMagistrProject.Application.Models.Components.Motherboard;
 using DiplomMagistrProject.Application.Services.Fuzzy;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,9 +9,9 @@ namespace DiplomMagistrProject.Application.Services.Motherboard
     public class MBCountSATASlotsService : IIntValueScoredService<MBCountSATASlotsEntity>
     {
         private readonly UpgradePCApplicationContext _context;
-        private readonly IFuzzyService _fuzzyService;
+        private readonly IFuzzyService<int> _fuzzyService;
 
-        public MBCountSATASlotsService(UpgradePCApplicationContext context, IFuzzyService fuzzyService)
+        public MBCountSATASlotsService(UpgradePCApplicationContext context, IFuzzyService<int> fuzzyService)
         {
             _context = context;
             _fuzzyService = fuzzyService;
@@ -46,17 +46,17 @@ namespace DiplomMagistrProject.Application.Services.Motherboard
 
         public async Task<int?> GetMax()
         {
-            return await _context.MBCountSATASlots.MaxAsync(c => c.Value);
+            return await _context.MBCountSATASlots.Select(c => c.Value).DefaultIfEmpty().MaxAsync();
         }
 
         public async Task<int?> GetMin()
         {
-            return await _context.MBCountSATASlots.MinAsync(c => c.Value);
+            return await _context.MBCountSATASlots.Select(c => c.Value).DefaultIfEmpty().MinAsync();
         }
 
         public async Task<MBCountSATASlotsEntity> GetOrAdd(int value)
         {
-            var founded = await _context.MBCountSATASlots.FirstOrDefaultAsync(item => item.Equals(value));
+            var founded = await _context.MBCountSATASlots.FirstOrDefaultAsync(item => item.Value.Equals(value));
             if (founded != null) return founded;
             return await Add(value);
         }

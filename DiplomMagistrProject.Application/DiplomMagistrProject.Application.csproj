@@ -66,9 +66,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="ViewModels\Business\PCComponents\Motherboard\" />
-    <Folder Include="ViewModels\Business\PCComponents\VideoCard\GPU\" />
-    <Folder Include="Views\Business\" />
+    <Folder Include="Models\Components\" />
   </ItemGroup>
 
 </Project>

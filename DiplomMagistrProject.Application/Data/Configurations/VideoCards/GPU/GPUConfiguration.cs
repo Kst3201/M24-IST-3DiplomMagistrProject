@@ -1,4 +1,5 @@
-﻿using DiplomMagistrProject.Application.Models.VideoCards.GPUs;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -55,18 +56,7 @@ namespace DiplomMagistrProject.Application.Data.Configurations.VideoCards.GPU
             builder.HasMany(x => x.VideoCards)
                 .WithOne(y => y.GPU)
                 .HasForeignKey(y => y.GPUID)
-                .IsRequired();
-
-            builder.Property(model => model.ScoreOne)
-                .IsRequired();
-            builder.Property(model => model.ScoreTwo)
-                .IsRequired();
-            builder.Property(model => model.ScoreThree)
-                .IsRequired();
-            builder.Property(model => model.ScoreFour)
-                .IsRequired();
-            builder.Property(model => model.ScoreFive)
-                .IsRequired();
+                .IsRequired();;
         }
     }
 }

@@ -2,16 +2,16 @@
 
 namespace DiplomMagistrProject.Application.Services.Fuzzy
 {
-    public interface IFuzzyService
+    public interface IFuzzyService<T>
     {
-        int Max { get; }
-        int Min { get; }
+        T Max { get; }
+        T Min { get; }
 
-        ScoredEntity Fuzzify(int value);
+        ScoredEntity Fuzzify(T value);
         double Defazzify(ScoredEntity score);
 
-        void SetMax(int value);
-        void SetMin(int value);
-        void SetMaxMin(int max, int min);
+        void SetMax(T value);
+        void SetMin(T value);
+        void SetMaxMin(T max, T min);
     }
 }

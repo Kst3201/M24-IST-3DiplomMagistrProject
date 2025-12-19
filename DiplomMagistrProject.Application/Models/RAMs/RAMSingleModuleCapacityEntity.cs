@@ -1,4 +1,4 @@
-﻿namespace DiplomMagistrProject.Application.Models.RAMs
+﻿namespace DiplomMagistrProject.Application.Models.Components.RAMs
 {
     public class RAMSingleModuleCapacityEntity : IntValueScoredEntity
     {

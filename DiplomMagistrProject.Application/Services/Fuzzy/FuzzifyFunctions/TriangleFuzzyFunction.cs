@@ -22,5 +22,12 @@ namespace DiplomMagistrProject.Application.Services.Fuzzy.FuzzifyFunctions
             return Math.Round((double)((_rightEdge - value) / (_rightEdge - _peak)), 3);
         }
 
+        public double FuzzifyDouble(double value)
+        {
+            if (value <= _leftEdge || value >= _rightEdge) return 0;
+            if (value <= _peak) return Math.Round((double)((value - _leftEdge) / (_peak - _leftEdge)), 3);
+            return Math.Round((double)((_rightEdge - value) / (_rightEdge - _peak)), 3);
+        }
+
     }
 }

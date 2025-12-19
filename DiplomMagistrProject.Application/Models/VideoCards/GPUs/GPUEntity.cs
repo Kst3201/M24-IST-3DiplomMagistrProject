@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.VideoCards;
+﻿using DiplomMagistrProject.Application.Models.Components.VideoCards;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiplomMagistrProject.Application.Models.VideoCards.GPUs
+namespace DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs
 {
-    public class GPUEntity : ScoredEntity, IComponentEntity
+    public class GPUEntity : IComponentEntity
     {
         public int ID { get; set; }
 

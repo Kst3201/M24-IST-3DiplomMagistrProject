@@ -1,5 +1,4 @@
-﻿
-namespace DiplomMagistrProject.Application.Models.VideoCards
+﻿namespace DiplomMagistrProject.Application.Models.Components.VideoCards
 {
     public class VCThroughputCapacityEntity : IntValueScoredEntity
     {

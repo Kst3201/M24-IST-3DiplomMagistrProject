@@ -22,13 +22,7 @@ namespace DiplomMagistrProject.Application.Services.Auth
                 throw new Exception($"Роль с именем {role.Name} уже существует");
             var newRole = new RoleEntity()
             {
-                Name = role.Name,
-                HasCreateItemRight = role.HasCreateItemRight,
-                HasRemoveItemRight = role.HasRemoveItemRight,
-                HasCreateUserRight = role.HasCreateUserRight,
-                HasBanUserRight = role.HasBanUserRight,
-                HasRemoveUserRight = role.HasRemoveUserRight,
-                HasViewHiddenRight = role.HasViewHiddenRight
+                Name = role.Name
             };
             _context.Roles.Add(newRole);
             await _context.SaveChangesAsync();
@@ -60,12 +54,6 @@ namespace DiplomMagistrProject.Application.Services.Auth
             if (roleByID == null)
                 throw new Exception($"Роль не найдена. Изменения не удались");
             roleByID.Name = viewModel.Name;
-            roleByID.HasCreateItemRight = viewModel.HasCreateItemRight;
-            roleByID.HasRemoveItemRight = viewModel.HasRemoveItemRight;
-            roleByID.HasCreateUserRight = viewModel.HasCreateUserRight;
-            roleByID.HasRemoveUserRight = viewModel.HasRemoveUserRight;
-            roleByID.HasBanUserRight = viewModel.HasBanUserRight;
-            roleByID.HasViewHiddenRight = viewModel.HasViewHiddenRight;
             _context.Roles.Update(roleByID);
             await _context.SaveChangesAsync();
         }

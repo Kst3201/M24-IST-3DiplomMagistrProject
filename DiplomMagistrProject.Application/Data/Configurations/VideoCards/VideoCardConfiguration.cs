@@ -1,4 +1,5 @@
-﻿using DiplomMagistrProject.Application.Models.VideoCards;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.VideoCards;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -61,9 +62,28 @@ namespace DiplomMagistrProject.Application.Data.Configurations.VideoCards
                 .HasForeignKey(x => x.CountMonitorsID)
                 .IsRequired();
 
+            builder.HasOne(x => x.Price)
+                .WithMany(y => y.VideoCards)
+                .HasForeignKey(x => x.PriceID)
+                .IsRequired();
+
             builder.HasMany(x => x.PCs)
                 .WithOne(y => y.VideoCard)
                 .HasForeignKey(y => y.VideoCardID)
+                .IsRequired();
+        }
+    }
+
+    public class VideoCardPriceConfiguration : IEntityTypeConfiguration<VCPriceEntity>
+    {
+        public void Configure(EntityTypeBuilder<VCPriceEntity> builder)
+        {
+            builder.HasKey(x => x.ID);
+
+            builder.Property(model => model.ID)
+                .UseIdentityAlwaysColumn();
+
+            builder.Property(model => model.Value)
                 .IsRequired();
 
             builder.Property(model => model.ScoreOne)
@@ -75,6 +95,11 @@ namespace DiplomMagistrProject.Application.Data.Configurations.VideoCards
             builder.Property(model => model.ScoreFour)
                 .IsRequired();
             builder.Property(model => model.ScoreFive)
+                .IsRequired();
+
+            builder.HasMany(x => x.VideoCards)
+                .WithOne(y => y.Price)
+                .HasForeignKey(y => y.PriceID)
                 .IsRequired();
         }
     }

@@ -8,13 +8,13 @@ using DiplomMagistrProject.Application.Data.Configurations.Service;
 using DiplomMagistrProject.Application.Data.Configurations.VideoCards;
 using DiplomMagistrProject.Application.Data.Configurations.VideoCards.GPU;
 using DiplomMagistrProject.Application.Models.Auth;
-using DiplomMagistrProject.Application.Models.CPU;
-using DiplomMagistrProject.Application.Models.Drives;
-using DiplomMagistrProject.Application.Models.Motherboard;
+using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.Drives;
+using DiplomMagistrProject.Application.Models.Components.Motherboard;
+using DiplomMagistrProject.Application.Models.Components.RAMs;
+using DiplomMagistrProject.Application.Models.Components.VideoCards;
+using DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs;
 using DiplomMagistrProject.Application.Models.PersonalComputer;
-using DiplomMagistrProject.Application.Models.RAMs;
-using DiplomMagistrProject.Application.Models.VideoCards;
-using DiplomMagistrProject.Application.Models.VideoCards.GPUs;
 using Microsoft.EntityFrameworkCore;
 
 namespace DiplomMagistrProject.Application.Data
@@ -28,10 +28,12 @@ namespace DiplomMagistrProject.Application.Data
         public DbSet<CPUThreadsCountiesEntity> CPUThreadsCounties { get; set; }
         public DbSet<CPUCoreCountiesEntity> CPUCoreCounties { get; set; }
         public DbSet<CPUBaseFrequnciesEntity> CPUBaseFrequncies { get; set; }
+        public DbSet<CPUPriceEntity> CPUPrices { get; set; }
         public DbSet<DriveCapacityEntity> DriveCapacities { get; set; }
         public DbSet<DriveConnectionInterfaceEntity> DriveConnectionInterfaces { get; set; }
         public DbSet<DriveEntity> Drives { get; set; }
         public DbSet<DriveSpeedDataTransferEntity> DriveDataTransferSpeeds { get; set; }
+        public DbSet<DrivePriceEntity> DrivePrices { get; set; }
         public DbSet<MBCountM2SlotsEntity> MBCountM2Slots { get; set; }
         public DbSet<MBCountPCIEX16SlotsEntity> MBCountPCIEX16Slots { get; set; }
         public DbSet<MBCountSATASlotsEntity> MBCountSATASlots { get; set; }
@@ -39,11 +41,13 @@ namespace DiplomMagistrProject.Application.Data
         public DbSet<MBRAMSlotsCountiesEntity> MBRAMSlotsCounties { get; set; }
         public DbSet<MBRAMValueEntity> MBRAMValues { get; set; }
         public DbSet<MBSizeEntity> MBSizes { get; set; }
+        public DbSet<MBPriceEntity> MBPrices { get; set; }
         public DbSet<MotherboardEntity> Motherboards { get; set; }
         public DbSet<PCEntity> PCs { get; set; }
         public DbSet<HistoryPCEntity> HistoryPCs { get; set; }
         public DbSet<RAMCountModulesEntity> RAMModulesCounties { get; set; }
         public DbSet<RAMEntity> RAMs { get; set; }
+        public DbSet<RAMPriceEntity> RAMPrices { get; set; }
         public DbSet<RAMFrequencyEntity> RAMFrequencies { get; set; }
         public DbSet<RAMSingleModuleCapacityEntity> RAMSingleModuleCapacities { get; set; }
         public DbSet<RAMTypeEntity> RAMTypes { get; set; }
@@ -61,6 +65,7 @@ namespace DiplomMagistrProject.Application.Data
         public DbSet<VCCountMonitorsEntity> VCMonitorsCounties { get; set; }
         public DbSet<VCMemoryFrequencyEntity> VCMemoryFrequencies { get; set; }
         public DbSet<VCThroughputCapacityEntity> VCThroughputCapacities { get; set; }
+        public DbSet<VCPriceEntity> VCPrices { get; set; }
         public DbSet<VideoCardEntity> VideoCards { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -72,10 +77,12 @@ namespace DiplomMagistrProject.Application.Data
             modelBuilder.ApplyConfiguration(new CPUCoreCountiesConfiguration());
             modelBuilder.ApplyConfiguration(new CPUSocketConfiguration());
             modelBuilder.ApplyConfiguration(new CPUThreadsCountiesConfiguration());
+            modelBuilder.ApplyConfiguration(new CPUPriceConfiguration());
             modelBuilder.ApplyConfiguration(new DriveCapacityConfiguration());
             modelBuilder.ApplyConfiguration(new DriveConfiguration());
             modelBuilder.ApplyConfiguration(new DriveConnectionInterfaceConfiguration());
             modelBuilder.ApplyConfiguration(new DriveSpeedDataTransferConfiguration());
+            modelBuilder.ApplyConfiguration(new DrivePriceConfiguration());
             modelBuilder.ApplyConfiguration(new MBCountM2SlotsConfiguration());
             modelBuilder.ApplyConfiguration(new MBCountPCIEX16SlotsConfiguration());
             modelBuilder.ApplyConfiguration(new MBCountSATASlotsConfiguration());
@@ -83,6 +90,7 @@ namespace DiplomMagistrProject.Application.Data
             modelBuilder.ApplyConfiguration(new MBRAMSlotsCountiesConfiguration());
             modelBuilder.ApplyConfiguration(new MBRAMValueConfiguration());
             modelBuilder.ApplyConfiguration(new MBSizeConfiguration());
+            modelBuilder.ApplyConfiguration(new MBPriceConfiguration());
             modelBuilder.ApplyConfiguration(new MotherboardConfiguration());
             modelBuilder.ApplyConfiguration(new HistoryPCConfiguration());
             modelBuilder.ApplyConfiguration(new PCConfiguration());
@@ -91,6 +99,7 @@ namespace DiplomMagistrProject.Application.Data
             modelBuilder.ApplyConfiguration(new RAMFrequencyConfiguration());
             modelBuilder.ApplyConfiguration(new RAMSingleModuleCapacityConfiguration());
             modelBuilder.ApplyConfiguration(new RAMTypeConfiguration());
+            modelBuilder.ApplyConfiguration(new RAMPriceConfiguration());
             modelBuilder.ApplyConfiguration(new RoleConfiguration());
             modelBuilder.ApplyConfiguration(new UserConfiguration());
             modelBuilder.ApplyConfiguration(new GPUConfiguration());
@@ -104,6 +113,7 @@ namespace DiplomMagistrProject.Application.Data
             modelBuilder.ApplyConfiguration(new VCCountMonitorsConfiguration());
             modelBuilder.ApplyConfiguration(new VCMemoryFrequencyConfiguration());
             modelBuilder.ApplyConfiguration(new VCThroughputCapacityConfiguration());
+            modelBuilder.ApplyConfiguration(new VideoCardPriceConfiguration());
             modelBuilder.ApplyConfiguration(new VideoCardConfiguration());
 
             base.OnModelCreating(modelBuilder);

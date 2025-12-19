@@ -1,6 +1,6 @@
 ﻿using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Models;
-using DiplomMagistrProject.Application.Models.CPU;
+using DiplomMagistrProject.Application.Models.Components.CPU;
 using DiplomMagistrProject.Application.Services.Fuzzy;
 using DiplomMagistrProject.Application.Services.Fuzzy.FuzzifyFunctions;
 using Microsoft.EntityFrameworkCore;
@@ -10,8 +10,8 @@ namespace DiplomMagistrProject.Application.Services.CPU
     public class CPUThreadsCountiesService : IIntValueScoredService<CPUThreadsCountiesEntity>
     {
         private UpgradePCApplicationContext _context;
-        private IFuzzyService _fuzzifyService;
-        public CPUThreadsCountiesService(UpgradePCApplicationContext context, IFuzzyService function)
+        private IFuzzyService<int> _fuzzifyService;
+        public CPUThreadsCountiesService(UpgradePCApplicationContext context, IFuzzyService<int> function)
         {
             _context = context;
             _fuzzifyService = function;
@@ -47,17 +47,17 @@ namespace DiplomMagistrProject.Application.Services.CPU
 
         public async Task<int?> GetMax()
         {
-            return  await _context.CPUThreadsCounties.MaxAsync(c => c.Value);
+            return  await _context.CPUThreadsCounties.Select(c => c.Value).DefaultIfEmpty().MaxAsync();
         }
 
         public async Task<int?> GetMin()
         {
-            return await _context.CPUThreadsCounties.MinAsync(c => c.Value);
+            return await _context.CPUThreadsCounties.Select(c => c.Value).DefaultIfEmpty().MinAsync();
         }
 
         public async Task<CPUThreadsCountiesEntity> GetOrAdd(int value)
         {
-            var founded = await _context.CPUThreadsCounties.FirstOrDefaultAsync(item => item.Equals(value));
+            var founded = await _context.CPUThreadsCounties.FirstOrDefaultAsync(item => item.Value.Equals(value));
             if (founded != null) return founded;
             return await Add(value);
         }

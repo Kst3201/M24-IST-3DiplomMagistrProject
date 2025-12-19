@@ -1,4 +1,6 @@
-﻿using DiplomMagistrProject.Application.Models.Drives;
+﻿using DiplomMagistrProject.Application.Helpers;
+using DiplomMagistrProject.Application.Services.Drive;
+using DiplomMagistrProject.Application.ViewModels.Business.Scores;
 using System.ComponentModel.DataAnnotations;
 
 namespace DiplomMagistrProject.Application.ViewModels.Buisness.PCComponents.Drive
@@ -18,8 +20,25 @@ namespace DiplomMagistrProject.Application.ViewModels.Buisness.PCComponents.Driv
         [Required]
         public int SpeedData { get; set; } = 0;
         [Required]
+        public double Price { get; set; } = 0;
+        [Required]
         public string ConnectionInterface { get; set; } = string.Empty;
-        public List<DriveConnectionInterfaceEntity> ConnectionInterfaces { get; set; } = new();
+
+        public DriveViewModel()
+        {
+        }
+
+        public DriveViewModel(DriveDTO dto)
+        {
+            ID = dto.ID;
+            Name = dto.Name;
+            Manufacturer = dto.Manufacturer;
+            Model = dto.Model;
+            Capacity = dto.Capacity;
+            SpeedData = dto.SpeedData;
+            Price = dto.Price;
+            ConnectionInterface = dto.ConnectionInterface;
+        }
 
     }
 }

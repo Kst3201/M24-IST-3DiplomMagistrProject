@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.Drives;
+﻿using DiplomMagistrProject.Application.Models.Components.Drives;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

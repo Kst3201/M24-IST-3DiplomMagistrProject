@@ -1,19 +1,17 @@
-﻿using DiplomMagistrProject.Application.Models.RAMs;
-using DiplomMagistrProject.Application.Models.VideoCards;
-using DiplomMagistrProject.Application.Services.RAM;
-
-namespace DiplomMagistrProject.Application.Services.VideoCard
+﻿namespace DiplomMagistrProject.Application.Services.VideoCard
 {
     public interface IVideoCardService
     {
-        Task Add(VideoCardDTO viewModel);
+        Task<VideoCardDTO> Add(VideoCardDTO viewModel);
 
-        Task<IEnumerable<VideoCardEntity>> GetAll();
+        Task<IEnumerable<VideoCardDTO>> GetAll();
 
-        Task<VideoCardEntity?> GetByID(int id);
+        Task<IEnumerable<VideoCardDTO>> GetAllSearch(string searchTerm);
+
+        Task<VideoCardDTO> GetByID(int id);
 
         Task Remove(int id);
 
-        Task Update(VideoCardDTO viewModel);
+        Task<VideoCardDTO> Update(VideoCardDTO viewModel);
     }
 }

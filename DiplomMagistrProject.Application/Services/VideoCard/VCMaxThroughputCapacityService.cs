@@ -1,7 +1,6 @@
 ﻿using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Models;
-using DiplomMagistrProject.Application.Models.RAMs;
-using DiplomMagistrProject.Application.Models.VideoCards;
+using DiplomMagistrProject.Application.Models.Components.VideoCards;
 using DiplomMagistrProject.Application.Services.Fuzzy;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +9,9 @@ namespace DiplomMagistrProject.Application.Services.VideoCard
     public class VCMaxThroughputCapacityService : IIntValueScoredService<VCThroughputCapacityEntity>
     {
         private readonly UpgradePCApplicationContext _context;
-        private readonly IFuzzyService _fuzzyService;
+        private readonly IFuzzyService<int> _fuzzyService;
 
-        public VCMaxThroughputCapacityService(UpgradePCApplicationContext context, IFuzzyService fuzzyService)
+        public VCMaxThroughputCapacityService(UpgradePCApplicationContext context, IFuzzyService<int> fuzzyService)
         {
             _context = context;
             _fuzzyService = fuzzyService;
@@ -48,17 +47,17 @@ namespace DiplomMagistrProject.Application.Services.VideoCard
 
         public async Task<int?> GetMax()
         {
-            return await _context.VCThroughputCapacities.MaxAsync(c => c.Value);
+            return await _context.VCThroughputCapacities.Select(c => c.Value).DefaultIfEmpty().MaxAsync();
         }
 
         public async Task<int?> GetMin()
         {
-            return await _context.VCThroughputCapacities.MinAsync(c => c.Value);
+            return await _context.VCThroughputCapacities.Select(c => c.Value).DefaultIfEmpty().MinAsync();
         }
 
         public async Task<VCThroughputCapacityEntity> GetOrAdd(int value)
         {
-            var founded = await _context.VCThroughputCapacities.FirstOrDefaultAsync(item => item.Equals(value));
+            var founded = await _context.VCThroughputCapacities.FirstOrDefaultAsync(item => item.Value.Equals(value));
             if (founded != null) return founded;
             return await Add(value);
         }

@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.VideoCards.GPUs;
+﻿using DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

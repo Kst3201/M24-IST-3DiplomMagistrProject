@@ -1,5 +1,5 @@
-﻿using DiplomMagistrProject.Application.Models.PersonalComputer;
-using DiplomMagistrProject.Application.Models.RAMs;
+﻿using DiplomMagistrProject.Application.Models.Components.RAMs;
+using DiplomMagistrProject.Application.Models.PersonalComputer;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -8,9 +8,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiplomMagistrProject.Application.Models.CPU
+namespace DiplomMagistrProject.Application.Models.Components.CPU
 {
-    public class CPUEntity : ScoredEntity, IComponentEntity
+    public class CPUEntity : IComponentEntity
     {
         public int ID { get; set; }
         [Required]
@@ -35,6 +35,9 @@ namespace DiplomMagistrProject.Application.Models.CPU
         public int RAMTypeID { get; set; }
 
         public RAMTypeEntity RAMType { get; set; } = null!;
+
+        public int PriceID { get; set; }
+        public CPUPriceEntity Price { get; set; } = null!;
 
         public List<PCEntity> PCs { get; set; } = [];
     }

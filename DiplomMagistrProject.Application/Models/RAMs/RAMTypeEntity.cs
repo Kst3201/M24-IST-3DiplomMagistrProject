@@ -1,8 +1,8 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
-using DiplomMagistrProject.Application.Models.Motherboard;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.Motherboard;
 using System.ComponentModel.DataAnnotations;
 
-namespace DiplomMagistrProject.Application.Models.RAMs
+namespace DiplomMagistrProject.Application.Models.Components.RAMs
 {
     public class RAMTypeEntity : ScoredEntity, IEntityWithName
     {

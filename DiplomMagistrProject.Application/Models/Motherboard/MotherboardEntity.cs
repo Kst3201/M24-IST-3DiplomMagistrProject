@@ -1,7 +1,7 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.RAMs;
+using DiplomMagistrProject.Application.Models.Components.VideoCards;
 using DiplomMagistrProject.Application.Models.PersonalComputer;
-using DiplomMagistrProject.Application.Models.RAMs;
-using DiplomMagistrProject.Application.Models.VideoCards;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -9,9 +9,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiplomMagistrProject.Application.Models.Motherboard
+namespace DiplomMagistrProject.Application.Models.Components.Motherboard
 {
-    public class MotherboardEntity : ScoredEntity, IComponentEntity
+    public class MotherboardEntity : IComponentEntity
     {
         public int ID { get; set; }
 
@@ -63,6 +63,8 @@ namespace DiplomMagistrProject.Application.Models.Motherboard
         public int CountSATASlotsID { get; set; }
 
         public MBCountSATASlotsEntity CountSATASlots { get; set; } = null!;
+        public int PriceID { get; set; }
+        public MBPriceEntity Price { get; set; } = null!;
 
         public List<PCEntity> PCs { get; set; } = [];
     }

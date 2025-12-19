@@ -1,5 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
-using DiplomMagistrProject.Application.Models.RAMs;
+﻿using DiplomMagistrProject.Application.Models.Components.RAMs;
 using System.ComponentModel.DataAnnotations;
 
 namespace DiplomMagistrProject.Application.ViewModels.Buisness.PCComponents.CPU

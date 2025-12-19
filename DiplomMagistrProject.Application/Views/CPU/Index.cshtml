@@ -1,0 +1,527 @@
+﻿@using DiplomMagistrProject.Application.ViewModels.Business.PCComponents.CPU
+@model CPUsViewModel
+
+@{
+    ViewData["Title"] = "Управление процессорами";
+}
+<script src="Index.js"></script>
+<div class="container-fluid mt-3">
+    <div class="row">
+        <!-- Левая колонка - Форма редактирования/добавления -->
+        <div class="col-lg-4 col-md-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        <span id="formTitle">Добавление процессора</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="cpuForm" asp-action="Save" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="cpuId" name="CurrentCPU.ID" value="@(Model.CurrentCPU?.ID ?? 0)" />
+
+                        <div class="row g-3">
+                            <!-- Название -->
+                            <div class="col-12">
+                                <label for="name" class="form-label">Название *</label>
+                                <input type="text" class="form-control" id="name" name="CurrentCPU.Name"
+                                       value="@Model.CurrentCPU?.Name" required>
+                                <div class="invalid-feedback">Пожалуйста, введите название процессора</div>
+                            </div>
+
+                            <!-- Производитель -->
+                            <div class="col-md-6">
+                                <label for="manufacturer" class="form-label">Производитель *</label>
+                                <input type="text" class="form-control" id="manufacturer" name="CurrentCPU.Manufacturer"
+                                       value="@Model.CurrentCPU?.Manufacturer" required>
+                            </div>
+
+                            <!-- Модель -->
+                            <div class="col-md-6">
+                                <label for="model" class="form-label">Модель *</label>
+                                <input type="text" class="form-control" id="model" name="CurrentCPU.Model"
+                                       value="@Model.CurrentCPU?.Model" required>
+                            </div>
+
+                            <!-- Сокет -->
+                            <div class="col-md-6">
+                                <label for="socketName" class="form-label">Сокет *</label>
+                                <input type="text" class="form-control" id="socketName" name="CurrentCPU.SocketName"
+                                       value="@Model.CurrentCPU?.SocketName" required>
+                            </div>
+
+                            <!-- Тип ОЗУ -->
+                            <div class="col-md-6">
+                                <label for="ramTypeId" class="form-label">Тип ОЗУ *</label>
+                                <select class="form-select" id="ramTypeId" name="CurrentCPU.RAMTypeID" required>
+                                    <option value="">Выберите тип ОЗУ</option>
+                                    @if (Model.RAMTypes != null)
+                                    {
+                                        foreach (var ramType in Model.RAMTypes)
+                                        {
+                                            <option value="@ramType.ID"
+                                                    selected="@(Model.CurrentCPU?.RAMTypeID == ramType.ID)">
+                                                @ramType.Name
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                <div class="invalid-feedback">Пожалуйста, выберите тип оперативной памяти</div>
+                            </div>
+
+                            <!-- Количество ядер -->
+                            <div class="col-md-4">
+                                <label for="countCores" class="form-label">Ядра *</label>
+                                <input type="number" class="form-control" id="countCores" name="CurrentCPU.CountCores"
+                                       min="1" max="128" value="@(Model.CurrentCPU?.CountCores ?? 1)" required>
+                            </div>
+
+                            <!-- Количество потоков -->
+                            <div class="col-md-4">
+                                <label for="countThreads" class="form-label">Потоки *</label>
+                                <input type="number" class="form-control" id="countThreads" name="CurrentCPU.CountThreads"
+                                       min="1" max="256" value="@(Model.CurrentCPU?.CountThreads ?? 1)" required>
+                            </div>
+
+                            <!-- Базовая частота -->
+                            <div class="col-md-4">
+                                <label for="baseFrequency" class="form-label">Частота (МГц) *</label>
+                                <input type="number" class="form-control" id="baseFrequency" name="CurrentCPU.BaseFrequency"
+                                       min="100" max="10000" step="100" value="@(Model.CurrentCPU?.BaseFrequency ?? 1000)" required>
+                            </div>
+
+                            <!-- Цена -->
+                            <div class="col-12">
+                                <label for="price" class="form-label">Цена (₽) *</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="price" name="CurrentCPU.Price"
+                                           min="0" step="1.0" value="@(Model.CurrentCPU?.Price ?? 0)" required>
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-secondary me-md-2" onclick="resetForm()">
+                                    <i class="fas fa-times me-1"></i>Отмена
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>Сохранить
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - Таблица процессоров -->
+        <div class="col-lg-8 col-md-7">
+            <div class="card shadow h-100">
+                <div class="card-header bg-light">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-list me-2"></i>Список процессоров
+                            </h5>
+                        </div>
+                        <div class="col-auto">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" id="searchInput" class="form-control form-control-sm border-start-0"
+                                       placeholder="Поиск по названию..." value="@ViewData["SearchTerm"]">
+                                @if (!string.IsNullOrEmpty(ViewData["SearchTerm"]?.ToString()))
+                                {
+                                    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="clearSearch()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table class="table table-hover mb-0" id="cpuTable">
+                            <thead class="table-light sticky-top" style="top: 0;">
+                                <tr>
+                                    <th scope="col" class="ps-3">Название</th>
+                                    <th scope="col" class="text-center">Производитель</th>
+                                    <th scope="col" class="text-center">Сокет</th>
+                                    <th scope="col" class="text-center">Ядра/Потоки</th>
+                                    <th scope="col" class="text-center">Частота</th>
+                                    <th scope="col" class="text-center">Тип ОЗУ</th>
+                                    <th scope="col" class="text-center">Цена</th>
+                                    <th scope="col" class="text-center pe-3">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.CPUs != null && Model.CPUs.Any())
+                                {
+                                    foreach (var cpu in Model.CPUs)
+                                    {
+                                        <tr data-id="@cpu.ID" onclick="selectRow(this)"
+                                            class="@(Model.CurrentCPU?.ID == cpu.ID ? "table-primary" : "")">
+                                            <td class="ps-3 fw-semibold">
+                                                @cpu.Name
+                                                <br>
+                                                <small class="text-muted">@cpu.Model</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info">@cpu.Manufacturer</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary">@cpu.SocketName</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-success">@cpu.CountCores</span>
+                                                <span class="badge bg-warning text-dark ms-1">@cpu.CountThreads</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-primary">@cpu.BaseFrequency МГц</span>
+                                            </td>
+                                            <td class="text-center">
+                                                @{
+                                                    var ramType = Model.RAMTypes.FirstOrDefault(r => r.ID == cpu.RAMTypeID);
+                                                }
+                                                @if (ramType != null)
+                                                {
+                                                    <span class="badge bg-purple">@ramType.Name</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Не указан</span>
+                                                }
+                                            </td>
+                                            <td class="text-center fw-bold text-success">
+                                                @cpu.Price.ToString("C")
+                                            </td>
+                                            <td class="text-center pe-3">
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" class="btn btn-outline-primary"
+                                                            onclick="editCPU(@cpu.ID, event)" title="Редактировать">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-danger"
+                                                            onclick="showDeleteModal(@cpu.ID, '@cpu.Name.Replace("'", "\\'")', event)" title="Удалить">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5 text-muted">
+                                            <i class="fas fa-microchip fa-2x mb-3"></i>
+                                            <p class="mb-0">Нет доступных процессоров</p>
+                                            <small>Добавьте первый процессор с помощью формы слева</small>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            Всего процессоров: <strong>@(Model.CPUs?.Count ?? 0)</strong>
+                        </small>
+                        @if (Model.CPUs?.Count > 10)
+                        {
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Прокрутите таблицу для просмотра всех записей
+                            </small>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Удаление
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="mb-3">Удалить процессор?</p>
+                <h6 id="cpuNameToDelete" class="fw-bold mb-3"></h6>
+                <input type="hidden" id="cpuIdToDelete" value="0">
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Форма для удаления -->
+<form id="deleteForm" asp-action="Delete" method="post" style="display: none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteId" value="0">
+</form>
+
+<!-- Стили для улучшения внешнего вида -->
+<style>
+    .badge.bg-purple {
+        background-color: #6f42c1 !important;
+        color: white !important;
+    }
+
+    .table tbody tr {
+        cursor: pointer;
+        transition: background-color 0.15s ease-in-out;
+    }
+
+        .table tbody tr:hover:not(.table-primary) {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+
+        .table tbody tr.table-primary {
+            background-color: rgba(13, 110, 253, 0.15) !important;
+            border-left: 3px solid #0d6efd;
+        }
+
+    .table thead.sticky-top th {
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .card {
+        border: 1px solid rgba(0, 0, 0, 0.125);
+        border-radius: 0.5rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Выбор строки в таблице
+        function selectRow(row) {
+            // Снимаем выделение со всех строк
+            document.querySelectorAll('#cpuTable tbody tr').forEach(r => {
+                r.classList.remove('table-primary');
+            });
+
+            // Выделяем выбранную строку
+            row.classList.add('table-primary');
+
+            // Заполняем форму данными выбранного процессора
+            const cpuId = row.getAttribute('data-id');
+            if (cpuId) {
+                loadCPUData(cpuId);
+            }
+        }
+
+        // Загрузка данных процессора для редактирования
+        async function loadCPUData(id) {
+            try {
+                const response = await fetch(`@Url.Action("GetCPU", "CPU")/${id}`);
+                if (!response.ok) throw new Error('Ошибка загрузки данных');
+
+                const cpu = await response.json();
+
+                // Заполнение формы
+                document.getElementById('formTitle').textContent = 'Редактирование процессора';
+                document.getElementById('cpuId').value = cpu.id;
+                document.getElementById('name').value = cpu.name;
+                document.getElementById('manufacturer').value = cpu.manufacturer;
+                document.getElementById('model').value = cpu.model;
+                document.getElementById('socketName').value = cpu.socketName;
+                document.getElementById('ramTypeId').value = cpu.ramTypeID;
+                document.getElementById('countCores').value = cpu.countCores;
+                document.getElementById('countThreads').value = cpu.countThreads;
+                document.getElementById('baseFrequency').value = cpu.baseFrequency;
+                document.getElementById('price').value = cpu.price;
+
+                // Сброс валидации
+                resetValidation();
+
+                // Прокрутка к форме
+                document.querySelector('.col-lg-4').scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Ошибка при загрузке данных:', error);
+                showAlert('Не удалось загрузить данные процессора', 'danger');
+            }
+        }
+
+        // Редактирование процессора (обработчик кнопки)
+        function editCPU(id, event) {
+            event.stopPropagation(); // Предотвращаем всплытие события
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            if (row) {
+                selectRow(row);
+            }
+        }
+
+        // Сброс формы
+        function resetForm() {
+            document.getElementById('formTitle').textContent = 'Добавление процессора';
+            document.getElementById('cpuForm').reset();
+            document.getElementById('cpuId').value = '0';
+            document.getElementById('ramTypeId').selectedIndex = 0;
+
+            // Снимаем выделение строк
+            document.querySelectorAll('#cpuTable tbody tr').forEach(r => {
+                r.classList.remove('table-primary');
+            });
+
+            resetValidation();
+        }
+
+        // Сброс валидации
+        function resetValidation() {
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+            document.getElementById('cpuForm').classList.remove('was-validated');
+        }
+
+        // Поиск в таблице
+        function searchCPUs() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#cpuTable tbody tr');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const cpuName = row.cells[0].textContent.toLowerCase();
+                if (cpuName.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Показать сообщение, если ничего не найдено
+            const tbody = document.querySelector('#cpuTable tbody');
+            if (visibleCount === 0 && searchTerm !== '') {
+                if (!tbody.querySelector('.no-results')) {
+                    const noResultsRow = document.createElement('tr');
+                    noResultsRow.className = 'no-results';
+                    noResultsRow.innerHTML = `
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fas fa-search fa-2x mb-3"></i>
+                            <p class="mb-0">По запросу "${searchTerm}" ничего не найдено</p>
+                        </td>
+                    `;
+                    tbody.appendChild(noResultsRow);
+                }
+            } else {
+                const noResultsRow = tbody.querySelector('.no-results');
+                if (noResultsRow) {
+                    noResultsRow.remove();
+                }
+            }
+        }
+
+        // Очистка поиска
+        function clearSearch() {
+            window.location.href = '@Url.Action("Index", "CPU")';
+        }
+
+        // Показать модальное окно удаления
+        function showDeleteModal(id, name, event) {
+            event.stopPropagation(); // Предотвращаем всплытие события
+
+            document.getElementById('cpuNameToDelete').textContent = name;
+            document.getElementById('cpuIdToDelete').value = id;
+
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        // Подтверждение удаления
+        function confirmDelete() {
+            const id = document.getElementById('cpuIdToDelete').value;
+            document.getElementById('deleteId').value = id;
+            document.getElementById('deleteForm').submit();
+        }
+
+        // Валидация формы при отправке
+        document.getElementById('cpuForm').addEventListener('submit', function(event) {
+            if (!this.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            this.classList.add('was-validated');
+        });
+
+        // Поиск при вводе в реальном времени
+        document.getElementById('searchInput').addEventListener('input', searchCPUs);
+
+        // Обработка Enter для поиска с перезагрузкой страницы
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const searchTerm = this.value;
+                if (searchTerm.trim()) {
+                    window.location.href = '@Url.Action("Index", "CPU")' + '?search=' + encodeURIComponent(searchTerm);
+                } else {
+                    window.location.href = '@Url.Action("Index", "CPU")';
+                }
+            }
+        });
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Если есть выбранный CPU (после неудачной валидации или редактирования)
+            @if (Model.CurrentCPU != null && Model.CurrentCPU.ID > 0)
+            {
+                    <text>
+                    document.getElementById('formTitle').textContent = 'Редактирование процессора';
+                    // Выделяем строку в таблице
+                    const selectedRow = document.querySelector(`tr[data-id="${Model.CurrentCPU.ID}"]`);
+                    if (selectedRow) {
+                        selectedRow.classList.add('table-primary');
+                        // Прокручиваем к выделенной строке
+                        selectedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    </text>
+            }
+
+            // Фокус на поле поиска
+            document.getElementById('searchInput').focus();
+
+            // Инициализация поиска
+            searchCPUs();
+        });
+
+        // Функция показа уведомления
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+            alertDiv.style.zIndex = '1050';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(alertDiv);
+
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alertDiv);
+                bsAlert.close();
+            }, 3000);
+        }
+    </script>
+}

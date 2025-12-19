@@ -1,18 +1,18 @@
-﻿using DiplomMagistrProject.Application.Models.Drives;
-using DiplomMagistrProject.Application.ViewModels.Buisness.PCComponents.Drive;
+﻿using DiplomMagistrProject.Application.Services.CPU;
 
 namespace DiplomMagistrProject.Application.Services.Drive
 {
-    public interface IDriveService
+    public interface IDriveService 
     {
-        Task Add(DriveDTO viewModel);
+        Task<DriveDTO> Add(DriveDTO viewModel);
 
-        Task<IEnumerable<DriveEntity>> GetAll();
+        Task<IEnumerable<DriveDTO>> GetAll();
+        Task<List<DriveDTO>> GetAllAsync(string searchTerm);
 
-        Task<DriveEntity?> GetByID(int id);
+        Task<DriveDTO> GetByID(int id);
 
         Task Remove(int id);
 
-        Task Update(DriveDTO viewModel);
+        Task<DriveDTO> Update(DriveDTO viewModel);
     }
 }

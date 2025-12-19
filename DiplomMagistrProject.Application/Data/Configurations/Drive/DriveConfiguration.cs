@@ -1,4 +1,5 @@
-﻿using DiplomMagistrProject.Application.Models.Drives;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.Drives;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -37,20 +38,14 @@ namespace DiplomMagistrProject.Application.Data.Configurations.Drive
                 .HasForeignKey(x => x.CapacityID)
                 .IsRequired();
 
+            builder.HasOne(x => x.Price)
+                .WithMany(y => y.Drives)
+                .HasForeignKey(x => x.PriceID)
+                .IsRequired();
+
             builder.HasMany(x => x.PCs)
                 .WithOne(y => y.Drive)
                 .HasForeignKey(y => y.DriveID)
-                .IsRequired();
-
-            builder.Property(model => model.ScoreOne)
-                .IsRequired();
-            builder.Property(model => model.ScoreTwo)
-                .IsRequired();
-            builder.Property(model => model.ScoreThree)
-                .IsRequired();
-            builder.Property(model => model.ScoreFour)
-                .IsRequired();
-            builder.Property(model => model.ScoreFive)
                 .IsRequired();
         }
     }

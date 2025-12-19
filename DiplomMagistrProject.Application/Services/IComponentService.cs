@@ -1,6 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
-
-namespace DiplomMagistrProject.Application.Services
+﻿namespace DiplomMagistrProject.Application.Services
 {
     public interface IComponentService<T, TViewModel>
     {

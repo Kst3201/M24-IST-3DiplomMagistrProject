@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.Motherboard;
+﻿using DiplomMagistrProject.Application.Models.Components.Motherboard;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

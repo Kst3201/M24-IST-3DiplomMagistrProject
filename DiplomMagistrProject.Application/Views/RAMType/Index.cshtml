@@ -1,0 +1,530 @@
+﻿@using DiplomMagistrProject.Application.ViewModels.Business.PCComponents.RAM.RAMTypes
+@model RAMTypesViewModel
+@{
+    ViewData["Title"] = "Управление типами оперативной памяти";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Заголовок и уведомления -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-memory text-primary me-2"></i>Управление типами RAM
+                </h1>
+                <button type="button" class="btn btn-primary" onclick="addNewRAMType()">
+                    <i class="fas fa-plus me-2"></i>Добавить тип
+                </button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Message))
+            {
+                <div class="alert alert-@(Model.MessageType ?? "info") alert-dismissible fade show mb-4" role="alert">
+                    @Model.Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Основной контейнер с формой и таблицей -->
+            <div class="card shadow border-0">
+                <div class="card-body p-0">
+                    <div class="row g-0">
+                        <!-- Левая часть: Форма редактирования -->
+                        <div class="col-lg-5 border-end">
+                            <div class="p-4">
+                                <h4 class="card-title mb-4">
+                                    <i class="fas fa-edit me-2"></i>
+                                    @(Model.IsEditing ? "Редактирование типа RAM" : "Новый тип RAM")
+                                </h4>
+
+                                <form id="ramTypeForm" method="post" asp-action="Save">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" asp-for="CurrentRAMType.ID" />
+
+                                    <div class="row g-3">
+                                        <!-- Название типа -->
+                                        <div class="col-12">
+                                            <label asp-for="CurrentRAMType.Name" class="form-label">
+                                                <i class="fas fa-tag me-1"></i>Название типа *
+                                            </label>
+                                            <input asp-for="CurrentRAMType.Name" class="form-control"
+                                                   placeholder="Например: DDR4, DDR5, DDR3" />
+                                            <span asp-validation-for="CurrentRAMType.Name" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Оценки -->
+                                        <div class="col-12 mt-3">
+                                            <h6 class="mb-3 border-bottom pb-2">
+                                                <i class="fas fa-star me-2"></i>Степени принадлежности к оценкам (0-100)
+                                            </h6>
+                                        </div>
+
+                                        <!-- Оценка 1 -->
+                                        <div class="col-md-6">
+                                            <label asp-for="CurrentRAMType.ScoreOne" class="form-label">
+                                                <span class="badge bg-primary me-1">1</span> μ(1) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input asp-for="CurrentRAMType.ScoreOne" type="number" min="0" max="100" step="1"
+                                                       class="form-control" placeholder="0.0 - 100.0" />
+                                                <span class="input-group-text">/ 100</span>
+                                            </div>
+                                            <span asp-validation-for="CurrentRAMType.ScoreOne" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Оценка 2 -->
+                                        <div class="col-md-6">
+                                            <label asp-for="CurrentRAMType.ScoreTwo" class="form-label">
+                                                <span class="badge bg-success me-1">2</span> μ(2) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input asp-for="CurrentRAMType.ScoreTwo" type="number" min="0" max="100" step="1"
+                                                       class="form-control" placeholder="0.0 - 100.0" />
+                                                <span class="input-group-text">/ 100</span>
+                                            </div>
+                                            <span asp-validation-for="CurrentRAMType.ScoreTwo" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Оценка 3 -->
+                                        <div class="col-md-6">
+                                            <label asp-for="CurrentRAMType.ScoreThree" class="form-label">
+                                                <span class="badge bg-warning me-1">3</span> μ(3) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input asp-for="CurrentRAMType.ScoreThree" type="number" min="0" max="100" step="1"
+                                                       class="form-control" placeholder="0.0 - 100.0" />
+                                                <span class="input-group-text">/ 100</span>
+                                            </div>
+                                            <span asp-validation-for="CurrentRAMType.ScoreThree" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Оценка 4 -->
+                                        <div class="col-md-6">
+                                            <label asp-for="CurrentRAMType.ScoreFour" class="form-label">
+                                                <span class="badge bg-info me-1">4</span> μ(4) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input asp-for="CurrentRAMType.ScoreFour" type="number" min="0" max="100" step="1"
+                                                       class="form-control" placeholder="0.0 - 100.0" />
+                                                <span class="input-group-text">/ 100</span>
+                                            </div>
+                                            <span asp-validation-for="CurrentRAMType.ScoreFour" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Оценка 5 -->
+                                        <div class="col-md-6">
+                                            <label asp-for="CurrentRAMType.ScoreFive" class="form-label">
+                                                <span class="badge bg-dark me-1">5</span> μ(5) *
+                                            </label>
+                                            <div class="input-group">
+                                                <input asp-for="CurrentRAMType.ScoreFive" type="number" min="0" max="100" step="1"
+                                                       class="form-control" placeholder="0.0 - 100.0" />
+                                                <span class="input-group-text">/ 100</span>
+                                            </div>
+                                            <span asp-validation-for="CurrentRAMType.ScoreFive" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Кнопки формы -->
+                                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                                        <div>
+                                            @if (Model.IsEditing)
+                                            {
+                                                <button type="button" class="btn btn-outline-danger"
+                                                        onclick="deleteCurrentRAMType()">
+                                                    <i class="fas fa-trash me-1"></i>Удалить
+                                                </button>
+                                            }
+                                        </div>
+                                        <div>
+                                            <button type="button" class="btn btn-outline-secondary me-2"
+                                                    onclick="clearForm()">
+                                                <i class="fas fa-times me-1"></i>Очистить
+                                            </button>
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="fas fa-save me-1"></i>
+                                                @(Model.IsEditing ? "Сохранить изменения" : "Добавить тип")
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Правая часть: Таблица типов RAM -->
+                        <div class="col-lg-7">
+                            <div class="p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h4 class="card-title mb-0">
+                                        <i class="fas fa-list me-2"></i>Типы оперативной памяти (@Model.RAMTypes.Count)
+                                    </h4>
+                                    <div class="input-group input-group-sm" style="width: 250px;">
+                                        <input type="text" class="form-control" placeholder="Поиск по названию..."
+                                               id="searchInput" value="@Model.SearchTerm">
+                                        <button class="btn btn-outline-secondary" type="button" id="searchButton">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                @if (Model.RAMTypes.Any())
+                                {
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle">
+                                            <thead class="table-light">
+                                                <tr class="text-center">
+                                                    <th scope="col" class="text-start">
+                                                        <a href="#" class="text-decoration-none text-dark sort-header"
+                                                           data-sort="Name">
+                                                            Название
+                                                            <i class="fas fa-sort ms-1"></i>
+                                                        </a>
+                                                    </th>
+                                                    <th scope="col">Оценки</th>
+                                                    <th scope="col" width="100">Действия</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var ramType in Model.RAMTypes)
+                                                {
+
+                                                    <tr class="text-center ramtype-row @(ramType.ID == Model.CurrentRAMType.ID ? "table-primary" : "")"
+                                                        data-ramtype-id="@ramType.ID"
+                                                        data-ramtype-name="@ramType.Name"
+                                                        data-ramtype-score1="@ramType.ScoreOne"
+                                                        data-ramtype-score2="@ramType.ScoreTwo"
+                                                        data-ramtype-score3="@ramType.ScoreThree"
+                                                        data-ramtype-score4="@ramType.ScoreFour"
+                                                        data-ramtype-score5="@ramType.ScoreFive">
+                                                        <td class="text-start">
+                                                            <div class="fw-medium">@ramType.Name</div>
+                                                            <div class="text-muted small">
+                                                                ID: @ramType.ID
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="d-flex justify-content-center gap-1">
+                                                                <span class="badge bg-primary" title="Производительность">@ramType.ScoreOne.ToString("F1")</span>
+                                                                <span class="badge bg-success" title="Энергоэффективность">@ramType.ScoreTwo.ToString("F1")</span>
+                                                                <span class="badge bg-warning" title="Совместимость">@ramType.ScoreThree.ToString("F1")</span>
+                                                                <span class="badge bg-info" title="Надежность">@ramType.ScoreFour.ToString("F1")</span>
+                                                                <span class="badge bg-dark" title="Стоимость/качество">@ramType.ScoreFive.ToString("F1")</span>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="btn-group btn-group-sm" role="group">
+                                                                <button type="button" class="btn btn-outline-primary edit-btn"
+                                                                        data-ramtype-id="@ramType.ID" title="Редактировать">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </button>
+                                                                <button type="button" class="btn btn-outline-danger delete-btn"
+                                                                        data-ramtype-id="@ramType.ID" title="Удалить">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="fas fa-memory fa-3x mb-3"></i>
+                                            <h4>Типы оперативной памяти не найдены</h4>
+                                            <p class="mb-0">Нажмите "Добавить тип" чтобы создать первый</p>
+                                            @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                                            {
+                                                <p class="small mt-2">
+                                                    Или <a href="@Url.Action("Index")">очистите поиск</a>
+                                                </p>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .ramtype-row:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .progress {
+            background-color: #e9ecef;
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            color: #6c757d;
+        }
+
+        .badge {
+            font-size: 0.75em;
+            font-weight: 500;
+            min-width: 40px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Функция для заполнения формы данными из строки таблицы
+        function editRAMType(ramTypeId) {
+            const row = document.querySelector(`tr[data-ramtype-id="${ramTypeId}"]`);
+            if (!row) return;
+
+            // Получаем все данные из data-атрибутов
+            const ramTypeData = {
+                id: row.dataset.ramtypeId,
+                name: row.dataset.ramtypeName,
+                score1: parseFloat(row.dataset.ramtypeScore1),
+                score2: parseFloat(row.dataset.ramtypeScore2),
+                score3: parseFloat(row.dataset.ramtypeScore3),
+                score4: parseFloat(row.dataset.ramtypeScore4),
+                score5: parseFloat(row.dataset.ramtypeScore5)
+            };
+
+            // Заполняем форму
+            document.querySelector('#CurrentRAMType_ID').value = ramTypeData.id;
+            document.querySelector('#CurrentRAMType_Name').value = ramTypeData.name;
+            document.querySelector('#CurrentRAMType_ScoreOne').value = ramTypeData.score1;
+            document.querySelector('#CurrentRAMType_ScoreTwo').value = ramTypeData.score2;
+            document.querySelector('#CurrentRAMType_ScoreThree').value = ramTypeData.score3;
+            document.querySelector('#CurrentRAMType_ScoreFour').value = ramTypeData.score4;
+            document.querySelector('#CurrentRAMType_ScoreFive').value = ramTypeData.score5;
+
+            // Обновляем итоговые оценки
+            updateScoreDisplays();
+
+            // Устанавливаем режим редактирования
+            document.querySelector('input[name="IsEditing"]').value = true;
+
+            // Обновляем заголовок
+            updateFormTitle('Редактирование типа RAM');
+
+            // Подсвечиваем строку
+            highlightRow(ramTypeId);
+
+            // Прокручиваем к форме на мобильных
+            if (window.innerWidth < 992) {
+                document.querySelector('.border-end').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Функция добавления нового типа RAM
+        function addNewRAMType() {
+            clearForm();
+            highlightRow(null);
+            updateFormTitle('Новый тип RAM');
+            document.querySelector('input[name="IsEditing"]').value = false;
+
+            // Фокус на первое поле
+            document.querySelector('#CurrentRAMType_Name').focus();
+        }
+
+        // Функция очистки формы
+        function clearForm() {
+            document.getElementById('ramTypeForm').reset();
+            document.querySelector('#CurrentRAMType_ID').value = '0';
+
+            // Очищаем сообщения валидации
+            document.querySelectorAll('.text-danger').forEach(el => {
+                el.textContent = '';
+            });
+            document.querySelectorAll('.is-invalid').forEach(el => {
+                el.classList.remove('is-invalid');
+            });
+
+            // Сбрасываем итоговые оценки
+            updateScoreDisplays();
+        }
+
+        // Функция удаления текущего типа RAM
+        function deleteCurrentRAMType() {
+            const ramTypeId = document.querySelector('#CurrentRAMType_ID').value;
+            if (!ramTypeId || ramTypeId === '0') {
+                alert('Сначала выберите тип RAM для удаления');
+                return;
+            }
+
+            const ramTypeName = document.querySelector('#CurrentRAMType_Name').value || 'этот тип';
+            deleteRAMType(ramTypeId, ramTypeName);
+        }
+
+        // Функция удаления типа RAM
+        function deleteRAMType(ramTypeId, ramTypeName) {
+            if (confirm(`Вы уверены, что хотите удалить "${ramTypeName}"?`)) {
+                // Создаем скрытую форму для отправки POST запроса
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = '@Url.Action("Delete")';
+
+                // Добавляем CSRF токен
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                if (token) {
+                    const tokenInput = document.createElement('input');
+                    tokenInput.type = 'hidden';
+                    tokenInput.name = '__RequestVerificationToken';
+                    tokenInput.value = token;
+                    form.appendChild(tokenInput);
+                }
+
+                // Добавляем ID типа RAM
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'id';
+                idInput.value = ramTypeId;
+                form.appendChild(idInput);
+
+                // Отправляем форму
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Функция обновления итоговых оценок при изменении полей
+        function updateScoreDisplays() {
+            // Получаем значения полей
+            const score1 = parseFloat(document.querySelector('#CurrentRAMType_ScoreOne').value) || 0;
+            const score2 = parseFloat(document.querySelector('#CurrentRAMType_ScoreTwo').value) || 0;
+            const score3 = parseFloat(document.querySelector('#CurrentRAMType_ScoreThree').value) || 0;
+            const score4 = parseFloat(document.querySelector('#CurrentRAMType_ScoreFour').value) || 0;
+            const score5 = parseFloat(document.querySelector('#CurrentRAMType_ScoreFive').value) || 0;
+
+            // Вычисляем итоги
+            const totalScore = score1 + score2 + score3 + score4 + score5;
+            const averageScore = totalScore / 5;
+
+            // Обновляем отображение
+            document.getElementById('averageScoreDisplay').textContent = averageScore.toFixed(1);
+            document.getElementById('totalScoreDisplay').textContent = totalScore.toFixed(1);
+
+            // Обновляем прогресс-бар
+            const progressBar = document.getElementById('scoreProgressBar');
+            if (progressBar) {
+                progressBar.style.width = (averageScore * 10) + '%';
+                // Меняем цвет в зависимости от оценки
+                if (averageScore >= 8) {
+                    progressBar.className = 'progress-bar bg-success';
+                } else if (averageScore >= 6) {
+                    progressBar.className = 'progress-bar bg-warning';
+                } else {
+                    progressBar.className = 'progress-bar bg-danger';
+                }
+            }
+        }
+
+        // Вспомогательная функция: подсветка строки
+        function highlightRow(ramTypeId) {
+            document.querySelectorAll('.ramtype-row').forEach(row => {
+                row.classList.toggle('table-primary', row.dataset.ramtypeId === ramTypeId);
+            });
+        }
+
+        // Вспомогательная функция: обновление заголовка формы
+        function updateFormTitle(title) {
+            const titleEl = document.querySelector('.card-title');
+            if (titleEl) {
+                const icon = title.includes('Редактирование') ? 'fa-edit' : 'fa-plus';
+                titleEl.innerHTML = `<i class="fas ${icon} me-2"></i>${title}`;
+            }
+        }
+
+        // Обработчики событий
+        document.addEventListener('DOMContentLoaded', function() {
+            // Клик по строке таблицы
+            document.querySelectorAll('.ramtype-row').forEach(row => {
+                row.addEventListener('click', function(e) {
+                    if (!e.target.closest('.btn')) {
+                        editRAMType(this.dataset.ramtypeId);
+                    }
+                });
+            });
+
+            // Клик по кнопке редактирования
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    editRAMType(this.dataset.ramtypeId);
+                });
+            });
+
+            // Клик по кнопке удаления
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const ramTypeId = this.dataset.ramtypeId;
+                    const ramTypeName = this.closest('tr').querySelector('td').textContent.trim();
+                    deleteRAMType(ramTypeId, ramTypeName);
+                });
+            });
+
+            // Поиск
+            document.getElementById('searchButton').addEventListener('click', search);
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') search();
+            });
+
+            // Обновление оценок при изменении полей
+            const scoreInputs = document.querySelectorAll('input[type="number"]');
+            scoreInputs.forEach(input => {
+                input.addEventListener('input', updateScoreDisplays);
+                input.addEventListener('change', updateScoreDisplays);
+            });
+
+            // Валидация формы
+            document.getElementById('ramTypeForm').addEventListener('submit', function(e) {
+                const requiredFields = this.querySelectorAll('[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        field.classList.remove('is-invalid');
+                    }
+
+                    // Проверка числовых полей на диапазон
+                    if (field.type === 'number') {
+                        const value = parseFloat(field.value);
+                        const min = parseFloat(field.min);
+                        const max = parseFloat(field.max);
+
+                        if (isNaN(value) || value < min || value > max) {
+                            field.classList.add('is-invalid');
+                            isValid = false;
+                        }
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Пожалуйста, заполните все обязательные поля корректно (оценки от 0 до 10)');
+                }
+            });
+        });
+
+        function search() {
+            const term = document.getElementById('searchInput').value;
+            window.location.href = `@Url.Action("Index")?search=${encodeURIComponent(term)}`;
+        }
+    </script>
+}

@@ -1,4 +1,4 @@
-﻿namespace DiplomMagistrProject.Application.Models.Drives
+﻿namespace DiplomMagistrProject.Application.Models.Components.Drives
 {
     public class DriveSpeedDataTransferEntity : IntValueScoredEntity
     {

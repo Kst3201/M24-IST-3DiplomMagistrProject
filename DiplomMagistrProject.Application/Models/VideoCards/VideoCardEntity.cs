@@ -1,10 +1,10 @@
-﻿using DiplomMagistrProject.Application.Models.PersonalComputer;
-using DiplomMagistrProject.Application.Models.VideoCards.GPUs;
+﻿using DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs;
+using DiplomMagistrProject.Application.Models.PersonalComputer;
 using System.ComponentModel.DataAnnotations;
 
-namespace DiplomMagistrProject.Application.Models.VideoCards
+namespace DiplomMagistrProject.Application.Models.Components.VideoCards
 {
-    public class VideoCardEntity : ScoredEntity, IComponentEntity
+    public class VideoCardEntity : IComponentEntity
     {
         public int ID { get; set; }
         [Required]
@@ -31,6 +31,8 @@ namespace DiplomMagistrProject.Application.Models.VideoCards
         public VCMemoryFrequencyEntity MemoryFrequency { get; set; } = null!;
         public int CountMonitorsID { get; set; }
         public VCCountMonitorsEntity CountMonitors { get; set; } = null!;
+        public int PriceID { get; set; }
+        public VCPriceEntity Price { get; set; } = null!;
         public List<PCEntity> PCs { get; set; } = [];
     }
 }

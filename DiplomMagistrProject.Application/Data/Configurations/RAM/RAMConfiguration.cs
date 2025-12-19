@@ -1,4 +1,5 @@
-﻿using DiplomMagistrProject.Application.Models.RAMs;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.RAMs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -42,20 +43,14 @@ namespace DiplomMagistrProject.Application.Data.Configurations.RAM
                 .HasForeignKey(x => x.FrequencyID)
                 .IsRequired();
 
+            builder.HasOne(x => x.Price)
+                .WithMany(y => y.RAMs)
+                .HasForeignKey(x => x.PriceID)
+                .IsRequired();
+
             builder.HasMany(x => x.PCs)
                 .WithOne(y => y.RAM)
                 .HasForeignKey(y => y.RAMID)
-                .IsRequired();
-
-            builder.Property(model => model.ScoreOne)
-                .IsRequired();
-            builder.Property(model => model.ScoreTwo)
-                .IsRequired();
-            builder.Property(model => model.ScoreThree)
-                .IsRequired();
-            builder.Property(model => model.ScoreFour)
-                .IsRequired();
-            builder.Property(model => model.ScoreFive)
                 .IsRequired();
         }
     }

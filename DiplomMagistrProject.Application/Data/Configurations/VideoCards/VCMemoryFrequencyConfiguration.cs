@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.VideoCards;
+﻿using DiplomMagistrProject.Application.Models.Components.VideoCards;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

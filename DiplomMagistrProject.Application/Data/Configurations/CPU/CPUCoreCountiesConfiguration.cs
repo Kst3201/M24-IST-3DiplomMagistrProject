@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

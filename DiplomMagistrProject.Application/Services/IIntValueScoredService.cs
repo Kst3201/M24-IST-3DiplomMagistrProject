@@ -1,6 +1,4 @@
 ﻿using DiplomMagistrProject.Application.Models;
-using DiplomMagistrProject.Application.Models.CPU;
-using DiplomMagistrProject.Application.Services.Fuzzy;
 
 namespace DiplomMagistrProject.Application.Services
 {

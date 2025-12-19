@@ -1,6 +1,6 @@
 ﻿using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Models;
-using DiplomMagistrProject.Application.Models.RAMs;
+using DiplomMagistrProject.Application.Models.Components.RAMs;
 using DiplomMagistrProject.Application.Services.Fuzzy;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,9 +9,9 @@ namespace DiplomMagistrProject.Application.Services.RAM
     public class RAMSingleModuleCapacityService : IIntValueScoredService<RAMSingleModuleCapacityEntity>
     {
         private readonly UpgradePCApplicationContext _context;
-        private readonly IFuzzyService _fuzzyService;
+        private readonly IFuzzyService<int> _fuzzyService;
 
-        public RAMSingleModuleCapacityService(UpgradePCApplicationContext context, IFuzzyService fuzzyService)
+        public RAMSingleModuleCapacityService(UpgradePCApplicationContext context, IFuzzyService<int> fuzzyService)
         {
             _context = context;
             _fuzzyService = fuzzyService;
@@ -47,17 +47,17 @@ namespace DiplomMagistrProject.Application.Services.RAM
 
         public async Task<int?> GetMax()
         {
-            return await _context.RAMSingleModuleCapacities.MaxAsync(c => c.Value);
+            return await _context.RAMSingleModuleCapacities.Select(c => c.Value).DefaultIfEmpty().MaxAsync();
         }
 
         public async Task<int?> GetMin()
         {
-            return await _context.RAMSingleModuleCapacities.MinAsync(c => c.Value);
+            return await _context.RAMSingleModuleCapacities.Select(c => c.Value).DefaultIfEmpty().MinAsync();
         }
 
         public async Task<RAMSingleModuleCapacityEntity> GetOrAdd(int value)
         {
-            var founded = await _context.RAMSingleModuleCapacities.FirstOrDefaultAsync(item => item.Equals(value));
+            var founded = await _context.RAMSingleModuleCapacities.FirstOrDefaultAsync(item => item.Value.Equals(value));
             if (founded != null) return founded;
             return await Add(value);
         }

@@ -1,5 +1,12 @@
 using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Services.Auth;
+using DiplomMagistrProject.Application.Services.CPU;
+using DiplomMagistrProject.Application.Services.Drive;
+using DiplomMagistrProject.Application.Services.Motherboard;
+using DiplomMagistrProject.Application.Services.RAM;
+using DiplomMagistrProject.Application.Services.RAM.RAMType;
+using DiplomMagistrProject.Application.Services.VideoCard;
+using DiplomMagistrProject.Application.Services.VideoCard.GPU;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +25,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = new Microsoft.AspNetCore.Http.PathString("/Auth/Login");
+        options.AccessDeniedPath = new Microsoft.AspNetCore.Http.PathString("/Auth/Login");
     });
 builder.Services.AddControllersWithViews();
 
@@ -35,6 +43,13 @@ builder.Services.AddDbContext<UpgradePCApplicationContext>(options =>
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<ICPUService, CPUService>();
+builder.Services.AddScoped<IRAMTypeService, RAMTypeService>();
+builder.Services.AddScoped<IDriveService, DriveService>();
+builder.Services.AddScoped<IGPUService, GPUService>();
+builder.Services.AddScoped<IMotherboardService, MotherboardService>();
+builder.Services.AddScoped<IRAMService, RAMService>();
+builder.Services.AddScoped<IVideoCardService, VideoCardService>();
 
 var app = builder.Build();
 
@@ -70,6 +85,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Auth}/{action=Login}/{id?}");
+    pattern: "{controller=PCBuild}/{action=Index}/{id?}");
 
 app.Run();

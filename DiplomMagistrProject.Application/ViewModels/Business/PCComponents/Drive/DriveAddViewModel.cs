@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.Drives;
+﻿using DiplomMagistrProject.Application.Models.Components.Drives;
 using System.ComponentModel.DataAnnotations;
 
 namespace DiplomMagistrProject.Application.ViewModels.Buisness.PCComponents.Drive

@@ -1,4 +1,5 @@
-﻿using DiplomMagistrProject.Application.Models.Motherboard;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
+using DiplomMagistrProject.Application.Models.Components.Motherboard;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -72,20 +73,14 @@ namespace DiplomMagistrProject.Application.Data.Configurations.Motherboard
                 .HasForeignKey(x => x.PCIEInterfaceID)
                 .IsRequired();
 
+            builder.HasOne(x => x.Price)
+                .WithMany(y => y.Motherboards)
+                .HasForeignKey(x => x.PriceID)
+                .IsRequired();
+
             builder.HasMany(x => x.PCs)
                 .WithOne(y => y.Motherboard)
                 .HasForeignKey(y => y.MotherboardID)
-                .IsRequired();
-
-            builder.Property(model => model.ScoreOne)
-                .IsRequired();
-            builder.Property(model => model.ScoreTwo)
-                .IsRequired();
-            builder.Property(model => model.ScoreThree)
-                .IsRequired();
-            builder.Property(model => model.ScoreFour)
-                .IsRequired();
-            builder.Property(model => model.ScoreFive)
                 .IsRequired();
         }
     }

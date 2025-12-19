@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DiplomMagistrProject.Application.Models.RAMs
+namespace DiplomMagistrProject.Application.Models.Components.RAMs
 {
-    public class RAMEntity : ScoredEntity, IComponentEntity
+    public class RAMEntity : IComponentEntity
     {
         public int ID { get; set; }
 
@@ -36,6 +36,8 @@ namespace DiplomMagistrProject.Application.Models.RAMs
         public int FrequencyID { get; set; }
 
         public RAMFrequencyEntity Frequency { get; set; } = null!;
+        public int PriceID { get; set; }
+        public RAMPriceEntity Price { get; set; } = null!;
 
         public List<PCEntity> PCs { get; set; } = [];
     }

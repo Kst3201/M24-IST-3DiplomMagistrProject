@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace DiplomMagistrProject.Application.Models.Drives
+namespace DiplomMagistrProject.Application.Models.Components.Drives
 {
     public class DriveConnectionInterfaceEntity : IEntityWithName
     {

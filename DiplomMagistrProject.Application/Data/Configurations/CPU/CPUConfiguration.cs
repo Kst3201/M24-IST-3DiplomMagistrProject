@@ -1,4 +1,4 @@
-﻿using DiplomMagistrProject.Application.Models.CPU;
+﻿using DiplomMagistrProject.Application.Models.Components.CPU;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -47,20 +47,14 @@ namespace DiplomMagistrProject.Application.Data.Configurations.CPU
                 .HasForeignKey(x => x.SocketID)
                 .IsRequired();
 
+            builder.HasOne(x => x.Price)
+                .WithMany(y => y.CPUs)
+                .HasForeignKey(x => x.PriceID)
+                .IsRequired();
+
             builder.HasMany(x => x.PCs)
                 .WithOne(y => y.CPU)
                 .HasForeignKey(y => y.CPUID)
-                .IsRequired();
-
-            builder.Property(model => model.ScoreOne)
-                .IsRequired();
-            builder.Property(model => model.ScoreTwo)
-                .IsRequired();
-            builder.Property(model => model.ScoreThree)
-                .IsRequired();
-            builder.Property(model => model.ScoreFour)
-                .IsRequired();
-            builder.Property(model => model.ScoreFive)
                 .IsRequired();
 
         }

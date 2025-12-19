@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql.TypeMapping;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace DiplomMagistrProject.Application.Controllers.Auth
 {
@@ -59,14 +60,22 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
         {
             Console.WriteLine($"userLogin: {viewModel.Login}");
             Console.WriteLine($"userPassword: {viewModel.Password}");
-            var user = await _userService.Login(viewModel.Login, viewModel.Password);
-            if (user == null)
+            if (ModelState.IsValid)
             {
-                ViewBag.Error = "Неверный Login или пароль";
-                return View();
+                var user = await _userService.Login(viewModel.Login, viewModel.Password);
+                if (user == null)
+                {
+                    ViewBag.Error = "Неверный логин и/или пароль";
+                    return View();
+                }
+                await SetDataToHTTPContext(user);
+                return RedirectToAction("Index", "PCBuild");
             }
-            SetDataToHTTPContext(user);
-            return RedirectToAction("Index", "PCBuild");
+            else
+            {
+                ModelState.AddModelError("", "Некорректный логин и/или пароль");
+            }
+            return View(viewModel);
         }
 
         public async Task<IActionResult> Logout()
@@ -75,12 +84,16 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
             return RedirectToAction("Login");
         }
 
-        private void SetDataToHTTPContext(UserEntity user)
+        private async Task SetDataToHTTPContext(UserEntity user)
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimsIdentity.DefaultNameClaimType, user.)
-            }
+                new Claim(ClaimsIdentity.DefaultNameClaimType, user.Login),
+                new Claim(ClaimsIdentity.DefaultRoleClaimType, user.Role.Name)
+            };
+            ClaimsIdentity id = new ClaimsIdentity(claims, "ApplicationCookie", ClaimsIdentity.DefaultNameClaimType,
+                ClaimsIdentity.DefaultRoleClaimType);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(id));
         }
     }
 }

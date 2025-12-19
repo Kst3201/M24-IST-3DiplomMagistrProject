@@ -1,7 +1,6 @@
 ﻿using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Models;
-using DiplomMagistrProject.Application.Models.RAMs;
-using DiplomMagistrProject.Application.Models.VideoCards.GPUs;
+using DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs;
 using DiplomMagistrProject.Application.Services.Fuzzy;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,9 +9,9 @@ namespace DiplomMagistrProject.Application.Services.VideoCard.GPU
     public class GPUCountRasterizationBlocksService : IIntValueScoredService<GPUCountRasterizationBlocksEntity>
     {
         private readonly UpgradePCApplicationContext _context;
-        private readonly IFuzzyService _fuzzyService;
+        private readonly IFuzzyService<int> _fuzzyService;
 
-        public GPUCountRasterizationBlocksService(UpgradePCApplicationContext context, IFuzzyService fuzzyService)
+        public GPUCountRasterizationBlocksService(UpgradePCApplicationContext context, IFuzzyService<int> fuzzyService)
         {
             _context = context;
             _fuzzyService = fuzzyService;
@@ -48,17 +47,17 @@ namespace DiplomMagistrProject.Application.Services.VideoCard.GPU
 
         public async Task<int?> GetMax()
         {
-            return await _context.GPURasterizationBlocksCounties.MaxAsync(c => c.Value);
+            return await _context.GPURasterizationBlocksCounties.Select(c => c.Value).DefaultIfEmpty().MaxAsync();
         }
 
         public async Task<int?> GetMin()
         {
-            return await _context.GPURasterizationBlocksCounties.MinAsync(c => c.Value);
+            return await _context.GPURasterizationBlocksCounties.Select(c => c.Value).DefaultIfEmpty().MinAsync();
         }
 
         public async Task<GPUCountRasterizationBlocksEntity> GetOrAdd(int value)
         {
-            var founded = await _context.GPURasterizationBlocksCounties.FirstOrDefaultAsync(item => item.Equals(value));
+            var founded = await _context.GPURasterizationBlocksCounties.FirstOrDefaultAsync(item => item.Value.Equals(value));
             if (founded != null) return founded;
             return await Add(value);
         }

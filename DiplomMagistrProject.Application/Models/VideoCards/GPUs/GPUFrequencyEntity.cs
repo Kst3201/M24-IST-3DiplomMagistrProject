@@ -1,4 +1,4 @@
-﻿namespace DiplomMagistrProject.Application.Models.VideoCards.GPUs
+﻿namespace DiplomMagistrProject.Application.Models.Components.VideoCards.GPUs
 {
     public class GPUFrequencyEntity : IntValueScoredEntity
     {
