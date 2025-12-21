@@ -18,6 +18,7 @@ COPY . .
 WORKDIR "/src/DiplomMagistrProject.Application"
 RUN dotnet build "./DiplomMagistrProject.Application.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
+
 # Этот этап используется для публикации проекта службы, который будет скопирован на последний этап
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
@@ -28,3 +29,6 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "DiplomMagistrProject.Application.dll"]
+
+COPY --from=publish /app/publish/Migrations ./Migrations
+ENTRYPOINT ["sh", "-c", "dotnet ef database update --verbose && dotnet DiplomMagistrProject.Application.dll"]
