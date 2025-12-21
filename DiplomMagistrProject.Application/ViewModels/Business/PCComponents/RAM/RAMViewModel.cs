@@ -7,7 +7,7 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.RAM
     public class RAMViewModel
     {
         [Required]
-        public int ID { get; }
+        public int ID { get; set; }
         [Required]
         public string Name { get; set; } = string.Empty;
         [Required]

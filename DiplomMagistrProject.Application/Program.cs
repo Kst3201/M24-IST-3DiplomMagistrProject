@@ -3,6 +3,7 @@ using DiplomMagistrProject.Application.Services.Auth;
 using DiplomMagistrProject.Application.Services.CPU;
 using DiplomMagistrProject.Application.Services.Drive;
 using DiplomMagistrProject.Application.Services.Motherboard;
+using DiplomMagistrProject.Application.Services.PersonalComputer;
 using DiplomMagistrProject.Application.Services.RAM;
 using DiplomMagistrProject.Application.Services.RAM.RAMType;
 using DiplomMagistrProject.Application.Services.VideoCard;
@@ -41,6 +42,7 @@ builder.Services.AddDbContext<UpgradePCApplicationContext>(options =>
         options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnectionString"));
     });
 
+builder.Services.AddAuthorization();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
 builder.Services.AddScoped<ICPUService, CPUService>();
@@ -50,6 +52,7 @@ builder.Services.AddScoped<IGPUService, GPUService>();
 builder.Services.AddScoped<IMotherboardService, MotherboardService>();
 builder.Services.AddScoped<IRAMService, RAMService>();
 builder.Services.AddScoped<IVideoCardService, VideoCardService>();
+builder.Services.AddScoped<IPCBuildService, PCBuildService>();
 
 var app = builder.Build();
 

@@ -1,4 +1,5 @@
 ﻿using DiplomMagistrProject.Application.Models;
+using DiplomMagistrProject.Application.Services.Fuzzy.FuzzifyFunctions;
 
 namespace DiplomMagistrProject.Application.Services
 {
@@ -8,7 +9,7 @@ namespace DiplomMagistrProject.Application.Services
 
         Task<T> GetOrAdd(int value);
 
-        Task Reassessment(int max, int min);
+        Task Reassessment(int value);
 
         Task<int?> GetMax();
         Task<int?> GetMin();

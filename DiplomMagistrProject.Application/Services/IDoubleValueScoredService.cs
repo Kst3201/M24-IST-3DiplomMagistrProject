@@ -8,7 +8,7 @@ namespace DiplomMagistrProject.Application.Services
 
         Task<T> GetOrAdd(double value);
 
-        Task Reassessment(double max, double min);
+        Task Reassessment(double value);
 
         Task<double?> GetMax();
         Task<double?> GetMin();

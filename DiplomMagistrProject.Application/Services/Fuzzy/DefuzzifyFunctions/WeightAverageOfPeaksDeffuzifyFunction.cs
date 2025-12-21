@@ -1,10 +1,11 @@
 ﻿using DiplomMagistrProject.Application.Models;
+using DiplomMagistrProject.Application.ViewModels.Business.Scores;
 
 namespace DiplomMagistrProject.Application.Services.Fuzzy.DefuzzifyFunctions
 {
     public class WeightAverageOfPeaksDeffuzifyFunction : IDefuzzifyFunction
     {
-        public double Defuzzify(ScoredEntity score)
+        public double Defuzzify(Score score)
         {
             double result = 0;
             double divider = 0;

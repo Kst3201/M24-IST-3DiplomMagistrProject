@@ -27,30 +27,38 @@ namespace DiplomMagistrProject.Application.Services.Drive
 
         public async Task<DriveDTO> Add(DriveDTO dto)
         {
-            var foundedItem = await _context.Drives
-                .Include(item => item.Capacity)
-                .Include(item => item.SpeedDataTransfer)
-                .Include(item => item.ConnectorInterface)
-                .Include(item => item.Price)
-                .FirstOrDefaultAsync(item => item.Name == dto.Name && item.Manufacturer == dto.Manufacturer && item.Model == dto.Model); ;
-            if (foundedItem != null) throw new ArgumentException($"Накопитель с названием {dto.Name} уже существует");
-            var connect = await GetOrAddByName(_context, _context.DriveConnectionInterfaces, dto.ConnectionInterface);
-            var capacity = await _capacityService.GetOrAdd(dto.Capacity);
-            var speedData = await _sdtService.GetOrAdd(dto.SpeedData);
-            var price = await _priceService.GetOrAdd(dto.Price);
-            DriveEntity newValue = new DriveEntity()
+            try
             {
-                Name = dto.Name,
-                Manufacturer = dto.Manufacturer,
-                Model = dto.Model,
-                CapacityID = capacity.ID,
-                SpeedDataTransferID = speedData.ID,
-                PriceID = price.ID,
-                ConnectorInterfaceID = speedData.ID
-            };
-            await _context.Drives.AddAsync(newValue);
-            await _context.SaveChangesAsync();
-            return await GetByID(newValue.ID);
+                var foundedItem = await _context.Drives
+                    .Include(item => item.Capacity)
+                    .Include(item => item.SpeedDataTransfer)
+                    .Include(item => item.ConnectorInterface)
+                    .Include(item => item.Price)
+                    .FirstOrDefaultAsync(item => item.Name == dto.Name && item.Manufacturer == dto.Manufacturer && item.Model == dto.Model); ;
+                if (foundedItem != null) throw new ArgumentException($"Накопитель с названием {dto.Name} уже существует");
+                var connect = await GetOrAddByName(_context, _context.DriveConnectionInterfaces, dto.ConnectionInterface);
+                var capacity = await _capacityService.GetOrAdd(dto.Capacity);
+                var speedData = await _sdtService.GetOrAdd(dto.SpeedData);
+                var price = await _priceService.GetOrAdd(dto.Price);
+                DriveEntity newValue = new DriveEntity()
+                {
+                    Name = dto.Name,
+                    Manufacturer = dto.Manufacturer,
+                    Model = dto.Model,
+                    CapacityID = capacity.ID,
+                    SpeedDataTransferID = speedData.ID,
+                    PriceID = price.ID,
+                    ConnectorInterfaceID = connect.ID
+                };
+                await _context.Drives.AddAsync(newValue);
+                await _context.SaveChangesAsync();
+                return await GetByID(newValue.ID);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw ex;
+            }
         }
 
         public async Task<IEnumerable<DriveDTO>> GetAll()

@@ -52,8 +52,8 @@
 
                             <!-- Количество универсальных блоков -->
                             <div class="col-md-4">
-                                <label for="speedDataTransfer" class="form-label">Кол-во УП *</label>
-                                <input type="number" class="form-control" id="speedDataTransfer" name="SelectedItem.CountUniversalProcessors"
+                                <label for="countUniversalProcessors" class="form-label">Кол-во УП *</label>
+                                <input type="number" class="form-control" id="countUniversalProcessors" name="SelectedItem.CountUniversalProcessors"
                                        min="0" max="100000" value="@(Model.SelectedItem?.CountUniversalProcessors ?? 0)" required>
                             </div>
 
@@ -331,7 +331,6 @@
                 document.getElementById('countRasterizationBlocks').value = item.countRasterizationBlocks;
                 document.getElementById('countRTCores').value = item.countRTCores;
                 document.getElementById('countTensorCores').value = item.countTensorCores;
-                document.getElementById('price').value = item.price;
 
                 // Сброс валидации
                 resetValidation();

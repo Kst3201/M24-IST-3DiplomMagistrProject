@@ -18,18 +18,23 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.Vide
         public string Manufacturer { get; } = string.Empty;
         public string Model { get; } = string.Empty;
         public int BaseFrequency { get; }
-        public ScoreCoefficiented BaseFrequencyScore { get; }
+        public ScoreCoefficiented BaseFrequencyScore { get; } = null!;
         public int CountUniversalProcessors { get; }
-        public ScoreCoefficiented CountUniversalProcessorsScore { get; }
+        public ScoreCoefficiented CountUniversalProcessorsScore { get; } = null!;
         public int CountTexturerBlocks { get; }
-        public ScoreCoefficiented CountTexturerBlocksScore { get; }
+        public ScoreCoefficiented CountTexturerBlocksScore { get; } = null!;
         public int CountRasterizationBlocks { get; }
-        public ScoreCoefficiented CountRasterizationBlocksScore { get; }
+        public ScoreCoefficiented CountRasterizationBlocksScore { get; } = null!;
         public int CountRTCores { get; }
-        public ScoreCoefficiented CountRTCoresScore { get; }
+        public ScoreCoefficiented CountRTCoresScore { get; } = null!;
         public int CountTensorCores { get; }
-        public ScoreCoefficiented CountTensorCoresScore { get; }
-        public Score TotalScore { get; }
+        public ScoreCoefficiented CountTensorCoresScore { get; } = null!;
+        public Score TotalScore { get; } = null!;
+
+        public GPUInfoViewModel()
+        {
+
+        }
 
         public GPUInfoViewModel(GPUDTO dto)
         {

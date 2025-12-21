@@ -16,30 +16,30 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.Moth
         private const double COUNTSATASLOTSCOEFF = 0.2;
         private const double PRICECOEFF = 0.5;
 
-        public int ID { get; }
-        public string Name { get; } = string.Empty;
-        public string Manufacturer { get; } = string.Empty;
-        public string Model { get; } = string.Empty;
-        public string Size { get; } = string.Empty;
-        public string Socket { get; } = string.Empty;
-        public int RAMTypeID { get; }
-        public ScoreCoefficiented RAMTypeScore { get; }
-        public int RAMCountSlots { get; }
-        public ScoreCoefficiented RAMCountSlotsScore { get; }
-        public int MaxRAMValue { get; }
-        public ScoreCoefficiented MaxRAMValueScore { get; }
-        public int MaxRAMFrequency { get; }
-        public ScoreCoefficiented MaxRAMFrequencyScore { get; }
-        public string PCIEInterface { get; } = string.Empty;
-        public int CountPCIEX16Slots { get; }
-        public ScoreCoefficiented CountPCIEX16SlotsScore { get; }
-        public int CountM2Slots { get; }
-        public ScoreCoefficiented CountM2SlotsScore { get; }
-        public int CountSATASlots { get; }
-        public double Price { get; }
-        public ScoreCoefficiented PriceScore { get; }
-        public ScoreCoefficiented CountSATASlotsScore { get; }
-        public Score TotalScore { get; }
+        public int ID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Manufacturer { get; set; } = string.Empty;
+        public string Model { get; set; } = string.Empty;
+        public string Size { get; set; } = string.Empty;
+        public string Socket { get; set; } = string.Empty;
+        public int RAMTypeID { get; set; }
+        public ScoreCoefficiented RAMTypeScore { get; set; } = null!;
+        public int RAMCountSlots { get; set; }
+        public ScoreCoefficiented RAMCountSlotsScore { get; set; } = null!;
+        public int MaxRAMValue { get; set; }
+        public ScoreCoefficiented MaxRAMValueScore { get; set; } = null!;
+        public int MaxRAMFrequency { get; set; }
+        public ScoreCoefficiented MaxRAMFrequencyScore { get; set; } = null!;
+        public string PCIEInterface { get; set; } = string.Empty;
+        public int CountPCIEX16Slots { get; set; }
+        public ScoreCoefficiented CountPCIEX16SlotsScore { get; set; } = null!;
+        public int CountM2Slots { get; set; }
+        public ScoreCoefficiented CountM2SlotsScore { get; set; } = null!;
+        public int CountSATASlots { get; set; }
+        public double Price { get; set; }
+        public ScoreCoefficiented PriceScore { get; set; } = null!;
+        public ScoreCoefficiented CountSATASlotsScore { get; set; } = null!;
+        public Score TotalScore { get; set; } = null!;
 
         public MotherboardInfoViewModel()
         {
@@ -76,9 +76,10 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.Moth
             CountM2SlotsScore = new ScoreCoefficiented(dto.CountM2SlotsScore, COUNTM2SLOTSCOEFF);
             CountSATASlots = dto.CountSATASlots;
             CountSATASlotsScore = new ScoreCoefficiented(dto.CountSATASlotsScore, COUNTSATASLOTSCOEFF);
+            Price = dto.Price;
             PriceScore = new ScoreCoefficiented(dto.PriceScore, PRICECOEFF);
             TotalScore = ReassessmentHelper.Help(RAMTypeScore, RAMCountSlotsScore, MaxRAMValueScore, MaxRAMFrequencyScore,
-                CountPCIEX16SlotsScore, CountM2SlotsScore, CountSATASlotsScore, PriceScore);
+                CountPCIEX16SlotsScore, CountM2SlotsScore, CountSATASlotsScore);
         }
 
     }

@@ -2,7 +2,9 @@
 using DiplomMagistrProject.Application.Models;
 using DiplomMagistrProject.Application.Models.Components.CPU;
 using DiplomMagistrProject.Application.Services.Fuzzy;
+using DiplomMagistrProject.Application.Services.Fuzzy.FuzzifyFunctions;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace DiplomMagistrProject.Application.Services.CPU
 {
@@ -19,22 +21,7 @@ namespace DiplomMagistrProject.Application.Services.CPU
 
         public async Task<CPUPriceEntity> Add(double value)
         {
-            double? max = await GetMax();
-            double? min = await GetMin();
-            if (!max.HasValue)
-            {
-                max = value;
-                min = value;
-            }
-            double maxValue = max.Value;
-            double minValue = min.Value;
-            bool isChangedEdges = SetMaxMinEdges(ref maxValue, ref minValue, value);
-            _fuzzyService.SetMaxMin(maxValue, minValue);
-            if (isChangedEdges)
-            {
-                await Reassessment(maxValue, minValue);
-            }
-            ScoredEntity score = _fuzzyService.Fuzzify(value);
+            var score = new ScoredEntity();
             var addValue = new CPUPriceEntity()
             {
                 Value = value,
@@ -42,17 +29,36 @@ namespace DiplomMagistrProject.Application.Services.CPU
             addValue.SetScore(score);
             _context.CPUPrices.Add(addValue);
             await _context.SaveChangesAsync();
+            await Reassessment(value);
             return addValue;
         }
 
         public async Task<double?> GetMax()
         {
-            return await _context.CPUPrices.Select(c => c.Value).DefaultIfEmpty().MaxAsync();
+            var conn = _context.Database.GetDbConnection();
+            await conn.OpenAsync();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT * FROM public.get_quantile(@table, @column, @percentile)";
+            cmd.Parameters.Add(new NpgsqlParameter("table", "CPUPrices"));
+            cmd.Parameters.Add(new NpgsqlParameter("column", "Value"));
+            cmd.Parameters.Add(new NpgsqlParameter<double>("percentile", 0.75));
+            var result = await cmd.ExecuteScalarAsync();
+            await conn.CloseAsync();
+            return Convert.ToDouble(result);
         }
 
         public async Task<double?> GetMin()
         {
-            return await _context.CPUPrices.Select(c => c.Value).DefaultIfEmpty().MinAsync();
+            var conn = _context.Database.GetDbConnection();
+            await conn.OpenAsync();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT * FROM public.get_quantile(@table, @column, @percentile)";
+            cmd.Parameters.Add(new NpgsqlParameter("table", "CPUPrices"));
+            cmd.Parameters.Add(new NpgsqlParameter("column", "Value"));
+            cmd.Parameters.Add(new NpgsqlParameter<double>("percentile", 0.1));
+            var result = await cmd.ExecuteScalarAsync();
+            await conn.CloseAsync();
+            return Convert.ToDouble(result);
         }
 
         public async Task<CPUPriceEntity> GetOrAdd(double value)
@@ -62,11 +68,14 @@ namespace DiplomMagistrProject.Application.Services.CPU
             return await Add(value);
         }
 
-        public async Task Reassessment(double max, double min)
+        public async Task Reassessment(double value)
         {
+            double max = (await GetMax()) ?? value;
+            double min = (await GetMin()) ?? value;
+            _fuzzyService.SetMaxMin(max, min);
             foreach (var item in _context.CPUPrices)
             {
-                item.SetScore(_fuzzyService.Fuzzify(item.Value));
+                item.SetScore(_fuzzyService.Fuzzify(item.Value, CriterianDirection.Descending));
             }
             await _context.SaveChangesAsync();
         }

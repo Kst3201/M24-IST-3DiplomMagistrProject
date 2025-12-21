@@ -19,29 +19,15 @@ namespace DiplomMagistrProject.Application.Services.CPU
 
         public async Task<CPUThreadsCountiesEntity> Add(int value)
         {
-            int? max = await GetMax();
-            int? min = await GetMin();
-            if (!max.HasValue)
-            {
-                max = value;
-                min = value;
-            }
-            int maxValue = max.Value;
-            int minValue = min.Value;
-            bool isChangedEdges = SetMaxMinEdges(ref maxValue, ref minValue, value);
-            _fuzzifyService.SetMaxMin(maxValue, minValue);
-            if (isChangedEdges)
-            {
-                await Reassessment(maxValue, minValue);
-            }
-            ScoredEntity score = _fuzzifyService.Fuzzify(value);
-            CPUThreadsCountiesEntity addValue = new CPUThreadsCountiesEntity()
+            var score = new ScoredEntity();
+            var addValue = new CPUThreadsCountiesEntity()
             {
                 Value = value,
             };
             addValue.SetScore(score);
             _context.CPUThreadsCounties.Add(addValue);
             await _context.SaveChangesAsync();
+            await Reassessment(value);
             return addValue;
         }
 
@@ -62,8 +48,11 @@ namespace DiplomMagistrProject.Application.Services.CPU
             return await Add(value);
         }
 
-        public async Task Reassessment(int max, int min)
+        public async Task Reassessment(int value)
         {
+            int max = (await GetMax()) ?? value;
+            int min = (await GetMin()) ?? value;
+            _fuzzifyService.SetMaxMin(max, min);
             foreach (var item in _context.CPUThreadsCounties)
             {
                 item.SetScore(_fuzzifyService.Fuzzify(item.Value));

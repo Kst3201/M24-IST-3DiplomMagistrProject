@@ -171,7 +171,7 @@ namespace DiplomMagistrProject.Application.Services.CPU
             foundedItem.CountCoresID = countCores.ID;
             foundedItem.CountThreadsID = countThreads.ID;
             foundedItem.BaseFrequencyID = baseFrequency.ID;
-            foundedItem.Price = price;
+            foundedItem.PriceID = price.ID;
             foundedItem.RAMTypeID = ramType.ID;
             await _context.SaveChangesAsync();
             return await GetByID(foundedItem.ID);

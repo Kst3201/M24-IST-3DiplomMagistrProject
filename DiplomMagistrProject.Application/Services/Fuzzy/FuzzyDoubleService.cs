@@ -1,6 +1,7 @@
 ﻿using DiplomMagistrProject.Application.Models;
 using DiplomMagistrProject.Application.Services.Fuzzy.DefuzzifyFunctions;
 using DiplomMagistrProject.Application.Services.Fuzzy.FuzzifyFunctions;
+using DiplomMagistrProject.Application.ViewModels.Business.Scores;
 
 namespace DiplomMagistrProject.Application.Services.Fuzzy
 {
@@ -27,20 +28,25 @@ namespace DiplomMagistrProject.Application.Services.Fuzzy
 
         public double Min => _min;
 
-        public double Defazzify(ScoredEntity score)
+        public double Defazzify(Score score)
         {
             return _deffuzifyFunction.Defuzzify(score);
         }
 
-        public ScoredEntity Fuzzify(double value)
+        public ScoredEntity Fuzzify(double value, CriterianDirection direction = CriterianDirection.Ascending)
         {
+            double assessValue = value;
+            if (direction == CriterianDirection.Descending)
+            {
+                assessValue = Max + Min - value;
+            }
             ScoredEntity score = new ScoredEntity()
             {
-                ScoreOne = _fuzzifyFucntions[0].FuzzifyDouble(value),
-                ScoreTwo = _fuzzifyFucntions[1].FuzzifyDouble(value),
-                ScoreThree = _fuzzifyFucntions[2].FuzzifyDouble(value),
-                ScoreFour = _fuzzifyFucntions[3].FuzzifyDouble(value),
-                ScoreFive = _fuzzifyFucntions[4].FuzzifyDouble(value)
+                ScoreOne = _fuzzifyFucntions[0].FuzzifyMinShoulderDouble(assessValue),
+                ScoreTwo = _fuzzifyFucntions[1].FuzzifyDouble(assessValue),
+                ScoreThree = _fuzzifyFucntions[2].FuzzifyDouble(assessValue),
+                ScoreFour = _fuzzifyFucntions[3].FuzzifyDouble(assessValue),
+                ScoreFive = _fuzzifyFucntions[4].FuzzifyMaxShoulderDouble(assessValue)
             };
             return score;
         }
@@ -78,12 +84,12 @@ namespace DiplomMagistrProject.Application.Services.Fuzzy
             }
             else
             {
-                width = max - min / COUNTFUNCTIONS - 1;
+                width = (max - min) / (COUNTFUNCTIONS - 1);
             }
             _fuzzifyFucntions[0] = new TriangleFuzzyFunction(min, width);
             for (int i = 1; i < COUNTFUNCTIONS - 1; i++)
             {
-                _fuzzifyFucntions[i] = new TriangleFuzzyFunction(min + width, width);
+                _fuzzifyFucntions[i] = new TriangleFuzzyFunction(min + i * width, width);
             }
             _fuzzifyFucntions[COUNTFUNCTIONS - 1] = new TriangleFuzzyFunction(max, width);
         }

@@ -14,13 +14,11 @@ namespace DiplomMagistrProject.Application.Controllers.Business.PCComponents
     {
         private readonly IVideoCardService _service;
         private readonly IGPUService _gpuService;
-        private readonly IRAMTypeService _ramTypeService;
 
-        public VideoCardController(IVideoCardService service, IRAMTypeService ramTypeService, IGPUService gpuService)
+        public VideoCardController(IVideoCardService service,  IGPUService gpuService)
         {
             _service = service;
             _gpuService = gpuService;
-            _ramTypeService = ramTypeService;
         }
 
         public async Task<IActionResult> Index(string search = "", string sortBy = "Name")
@@ -113,7 +111,6 @@ namespace DiplomMagistrProject.Application.Controllers.Business.PCComponents
                 dto.Name,
                 dto.Manufacturer,
                 dto.Model,
-                dto.GPUID,
                 dto.PCIEInterface,
                 dto.CountPCIELines,
                 dto.RecommendedBlockPower,

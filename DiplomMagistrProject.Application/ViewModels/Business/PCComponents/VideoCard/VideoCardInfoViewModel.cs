@@ -11,26 +11,34 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.Vide
         private const double MAXTHROUGHPUTCAPACITYCOEFF = 0.8;
         private const double MEMORYFREQUENCYCOEFF = 0.7;
         private const double COUNTMONITORSCOEFF = 0.3;
+        private const double PRICECOEFF = 0.5;
 
-        public int ID { get; }
-        public string Name { get; } = string.Empty;
-        public string Manufacturer { get; } = string.Empty;
-        public string Model { get; } = string.Empty;
-        public int GPUID { get; } = 0;
-        public ScoreCoefficiented GPUScore { get; }
-        public string PCIEInterface { get; } = string.Empty;
-        public int CountPCIELines { get; } = 0;
-        public int RecommendedBlockPower { get; } = 0;
-        public int CountPinsAdditionalPower { get; } = 0;
-        public int CapacityVideoMemory { get; } = 0;
-        public ScoreCoefficiented CapacityVideoMemoryScore { get; }
-        public int MaxThroughputCapacity { get; } = 0;
-        public ScoreCoefficiented MaxThroughputCapacityScore { get; }
-        public int MemoryFrequency { get; } = 0;
-        public ScoreCoefficiented MemoryFrequencyScore { get; }
-        public int CountMonitors { get; } = 0;
-        public ScoreCoefficiented CountMonitorsScore { get; }
-        public Score TotalScore { get; }
+        public int ID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Manufacturer { get; set; } = string.Empty;
+        public string Model { get; set; } = string.Empty;
+        public int GPUID { get; set; } = 0;
+        public ScoreCoefficiented GPUScore { get; set; } = null!;
+        public string PCIEInterface { get; set; } = string.Empty;
+        public int CountPCIELines { get; set; } = 0;
+        public int RecommendedBlockPower { get; set; } = 0;
+        public int CountPinsAdditionalPower { get; set; } = 0;
+        public int CapacityVideoMemory { get; set; } = 0;
+        public ScoreCoefficiented CapacityVideoMemoryScore { get; set; } = null!;
+        public int MaxThroughputCapacity { get; set; } = 0;
+        public ScoreCoefficiented MaxThroughputCapacityScore { get; set; } = null!;
+        public int MemoryFrequency { get; set; } = 0;
+        public ScoreCoefficiented MemoryFrequencyScore { get; set; } = null!;
+        public int CountMonitors { get; set; } = 0;
+        public ScoreCoefficiented CountMonitorsScore { get; set; } = null!;
+        public double Price { get; set; } = 0;
+        public ScoreCoefficiented PriceScore { get; set; } = null!;
+        public Score TotalScore { get; set; } = null!;
+
+        public VideoCardInfoViewModel()
+        {
+
+        }
 
         public VideoCardInfoViewModel(VideoCardDTO dto)
         {
@@ -52,7 +60,10 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.Vide
             MemoryFrequencyScore = new ScoreCoefficiented(dto.MemoryFrequencyScore, MEMORYFREQUENCYCOEFF);
             CountMonitors = dto.CountMonitors;
             CountMonitorsScore = new ScoreCoefficiented(dto.CountMonitorsScore, COUNTMONITORSCOEFF);
-            TotalScore = ReassessmentHelper.Help(GPUScore, CapacityVideoMemoryScore, MaxThroughputCapacityScore, MemoryFrequencyScore, CountMonitorsScore);
+            Price = dto.Price;
+            PriceScore = new ScoreCoefficiented(dto.PriceScore, PRICECOEFF);
+            TotalScore = ReassessmentHelper.Help(GPUScore, CapacityVideoMemoryScore, MaxThroughputCapacityScore, MemoryFrequencyScore,
+                CountMonitorsScore);
         }
     }
 }

@@ -12,21 +12,26 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.RAM
         private const double FREQUENCYSCOEFF = 0.7;
         private const double PRICECOEFF = 0.5;
 
-        public int ID { get; }
-        public string Name { get; } = string.Empty;
-        public string Manufacturer { get; } = string.Empty;
-        public string Model { get; } = string.Empty;
-        public int RAMTypeID { get; }
-        public ScoreCoefficiented RAMTypeScore { get; }
-        public int SingleModuleCapacity { get; }
-        public ScoreCoefficiented SingleModuleCapacityScore { get; }
-        public int CountModules { get; }
-        public ScoreCoefficiented CountModulesScore { get; }
-        public int Frequency { get; }
-        public ScoreCoefficiented FrequencyScore { get; }
-        public double Price { get; }
-        public ScoreCoefficiented PriceScore { get; }
-        public Score TotalScore { get; }
+        public int ID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Manufacturer { get; set; } = string.Empty;
+        public string Model { get; set; } = string.Empty;
+        public int RAMTypeID { get; set; }
+        public ScoreCoefficiented RAMTypeScore { get; set; } = null!;
+        public int SingleModuleCapacity { get; set; }
+        public ScoreCoefficiented SingleModuleCapacityScore { get; set; } = null!;
+        public int CountModules { get; set; }
+        public ScoreCoefficiented CountModulesScore { get; set; } = null!;
+        public int Frequency { get; set; }
+        public ScoreCoefficiented FrequencyScore { get; set; } = null!;
+        public double Price { get; set; }
+        public ScoreCoefficiented PriceScore { get; set; } = null!;
+        public Score TotalScore { get; set; } = null!;
+
+        public RAMInfoViewModel()
+        {
+
+        }
 
         public RAMInfoViewModel(RAMDTO dto)
         {
@@ -44,7 +49,7 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.RAM
             FrequencyScore = new ScoreCoefficiented(dto.FrequencyScore, FREQUENCYSCOEFF);
             Price = dto.Price;
             PriceScore = new ScoreCoefficiented(dto.PriceScore, PRICECOEFF);
-            TotalScore = ReassessmentHelper.Help(RAMTypeScore, SingleModuleCapacityScore, CountModulesScore, FrequencyScore, PriceScore);
+            TotalScore = ReassessmentHelper.Help(RAMTypeScore, SingleModuleCapacityScore, CountModulesScore, FrequencyScore);
         }
     }
 }

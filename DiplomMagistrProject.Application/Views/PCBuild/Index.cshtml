@@ -1,87 +1,837 @@
-﻿@{
-    ViewData["Title"] = "Автоматическая сборка ПК";
+﻿@using DiplomMagistrProject.Application.ViewModels.Business.PCs
+@model PCBuildViewModel
+
+@{
+    ViewData["Title"] = "Подбор сборки ПК";
 }
-@* <div class="sidebar" id="sidebar">
-    <!-- Логотип/Заголовок -->
-    <div class="sidebar-brand">
-        <div class="brand-title">
-            <i class="fas fa-cogs nav-icon"></i>
-            <span>Инвентарная система</span>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4 text-center">🔧 Подбор сборки ПК</h1>
         </div>
     </div>
 
-    <!-- Основное меню -->
-    <ul class="sidebar-nav">
-        <!-- Главная -->
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="PCBuildController" asp-action="Index">
-                <i class="fas fa-home nav-icon"></i>
-                <span>Главная</span>
-            </a>
-        </li>
+    <!-- Форма подбора -->
+    <div class="card shadow-lg mb-4 border-0">
+        <div class="card-body p-4">
+            <form id="pcBuildForm" class="row g-3">
+                <div class="col-md-6">
+                    <label for="selectedPreset" class="form-label fw-bold">💼 Тип сборки</label>
+                    <select class="form-select form-select-lg" id="selectedPreset" name="selectedPreset" required>
+                        <option value="">Выберите тип...</option>
+                        @foreach (var preset in Model.Presets)
+                        {
+                            <option value="@preset.Name">@preset.Name</option>
+                        }
+                    </select>
+                    <div class="form-text">Выберите основной профиль использования компьютера</div>
+                </div>
 
-        <!-- Комплектующие -->
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="ComponentsController" asp-action="Index">
-                <i class="fas fa-microchip nav-icon"></i>
-                <span>Комплектующие</span>
-            </a>
-        </li>
+                <div class="col-md-6">
+                    <label for="cost" class="form-label fw-bold">💰 Бюджет (руб.)</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text">₽</span>
+                        <input type="number"
+                               class="form-control"
+                               id="cost"
+                               name="cost"
+                               min="10000"
+                               max="1000000"
+                               step="1000"
+                               value="@Model.Cost"
+                               required>
+                    </div>
+                    <div class="form-text">
+                        <div class="range-labels d-flex justify-content-between mt-1">
+                            <small>Бюджетная</small>
+                            <small>Средняя</small>
+                            <small>Профессиональная</small>
+                        </div>
+                        <input type="range"
+                               class="form-range mt-2"
+                               id="costRange"
+                               min="10000"
+                               max="300000"
+                               step="1000"
+                               value="@Model.Cost">
+                    </div>
+                </div>
 
-        <!-- Роли -->
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="RoleController" asp-action="Index">
-                <i class="fas fa-user-tag nav-icon"></i>
-                <span>Роли</span>
-            </a>
-        </li>
-
-        <!-- Разделитель или заголовок -->
-        <li class="nav-item" style="padding: 15px 20px 5px; font-size: 0.9rem; color: rgba(255,255,255,0.6);">
-            <i class="fas fa-plus-circle nav-icon"></i>
-            <span>Быстрые действия</span>
-        </li>
-
-        <!-- Добавить комплектующее -->
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="ComponentsController" asp-action="Create">
-                <i class="fas fa-plus-circle nav-icon"></i>
-                <span>Добавить комплектующее</span>
-            </a>
-        </li>
-
-        <!-- Добавить роль -->
-        <li class="nav-item">
-            <a class="nav-link" asp-controller="RoleController" asp-action="Create">
-                <i class="fas fa-user-plus nav-icon"></i>
-                <span>Добавить роль</span>
-            </a>
-        </li>
-
-        <!-- Разделитель перед выходом -->
-        <li class="nav-item" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.1);">
-            <!-- Выход -->
-            <form asp-controller="AuthController" asp-action="Logout" method="post" id="logout-form">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="nav-link logout"
-                        style="background: none; border: none; width: 100%; text-align: left; cursor: pointer;">
-                    <i class="fas fa-sign-out-alt nav-icon"></i>
-                    <span>Выйти</span>
-                </button>
+                <div class="col-12">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg px-5"
+                                    id="searchBtn">
+                                <i class="fas fa-search me-2"></i>Подобрать сборки
+                            </button>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning w-100">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                                    <div>
+                                        <h5 class="mb-1">Требуется авторизация</h5>
+                                        <p class="mb-0">Для подбора сборок необходимо войти в систему</p>
+                                    </div>
+                                    <div class="ms-auto">
+                                        <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-primary me-2">
+                                            <i class="fas fa-sign-in-alt me-1"></i>Войти
+                                        </a>
+                                        <a asp-controller="Auth" asp-action="Register" class="btn btn-primary">
+                                            <i class="fas fa-user-plus me-1"></i>Регистрация
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
             </form>
-        </li>
-    </ul>
 
-    <!-- Блок с пользователем (статичный или с проверкой авторизации) -->
-    <div class="sidebar-user">
-        <div class="user-info">
-            <div class="user-avatar">
-                <i class="fas fa-user"></i>
-            </div>
-            <div class="user-details">
-                <div class="user-name">Пользователь системы</div>
-                <div class="user-role">Администратор</div>
+            <!-- Прогресс бар -->
+            <div class="row mt-4" id="progressSection" style="display: none;">
+                <div class="col-12">
+                    <div class="progress" style="height: 20px;">
+                        <div id="progressBar"
+                             class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar"
+                             style="width: 0%">
+                            <span id="progressText" class="fw-bold">0%</span>
+                        </div>
+                    </div>
+                    <div class="text-center mt-2 text-muted">
+                        <small id="progressMessage">Идет поиск оптимальных сборок...</small>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div> *@
+
+    <!-- Сообщения -->
+    <div id="messageContainer" class="mb-3">
+        @if (!string.IsNullOrEmpty(Model.Message))
+        {
+            <div class="alert alert-@Model.MessageType alert-dismissible fade show" role="alert">
+                @Model.Message
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+    </div>
+
+    <!-- Таблица с результатами -->
+    <div id="resultsSection" style="display: none;">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h4 class="mb-0">🏆 Топ-10 сборок</h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="pcTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>CPU</th>
+                                <th>Материнская плата</th>
+                                <th>Оперативная память</th>
+                                <th>Видеокарта</th>
+                                <th>Накопитель</th>
+                                <th class="text-end">Стоимость</th>
+                                <th class="text-end">Оценка</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pcTableBody">
+                            <!-- Данные будут загружены через AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                <small>Выберите строку для просмотра деталей сборки</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка выбранной сборки -->
+    <div id="pcDetailsCard" style="display: none;">
+        <div class="card shadow-lg border-primary">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0" id="pcDetailsTitle">Детали сборки #<span id="pcId"></span></h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Навигация по комплектующим -->
+                    <div class="col-md-3">
+                        <div class="list-group" id="componentList" role="tablist">
+                            <a class="list-group-item list-group-item-action active"
+                               data-bs-toggle="list"
+                               href="#cpuTab">Процессор</a>
+                            <a class="list-group-item list-group-item-action"
+                               data-bs-toggle="list"
+                               href="#motherboardTab">Материнская плата</a>
+                            <a class="list-group-item list-group-item-action"
+                               data-bs-toggle="list"
+                               href="#ramTab">Оперативная память</a>
+                            <a class="list-group-item list-group-item-action"
+                               data-bs-toggle="list"
+                               href="#videocardTab">Видеокарта</a>
+                            <a class="list-group-item list-group-item-action"
+                               data-bs-toggle="list"
+                               href="#driveTab">Накопитель</a>
+                        </div>
+                    </div>
+
+                    <!-- Контент вкладок -->
+                    <div class="col-md-9">
+                        <div class="tab-content" id="nav-tabContent">
+                            <!-- Процессор -->
+                            <div class="tab-pane fade show active" id="cpuTab">
+                                <h5 id="cpuName"></h5>
+                                <table class="table table-sm">
+                                    <tr><td>Производитель:</td><td id="cpuManufacturer"></td></tr>
+                                    <tr><td>Сокет:</td><td id="cpuSocket"></td></tr>
+                                    <tr><td>Количество ядер:</td><td id="cpuCores"></td></tr>
+                                    <tr><td>Базовая частота:</td><td id="cpuBaseClock"></td></tr>
+                                    <tr><td>Тип памяти:</td><td id="cpuRamType"></td></tr>
+                                    <tr><td class="fw-bold">Стоимость:</td><td id="cpuPrice"></td></tr>
+                                    <tr><td class="fw-bold">Оценка:</td><td id="cpuScore"></td></tr>
+                                </table>
+                            </div>
+
+                            <!-- Материнская плата -->
+                            <div class="tab-pane fade" id="motherboardTab">
+                                <h5 id="motherboardName"></h5>
+                                <table class="table table-sm">
+                                    <tr><td>Производитель:</td><td id="motherboardManufacturer"></td></tr>
+                                    <tr><td>Форм-фактор:</td><td id="motherboardFormFactor"></td></tr>
+                                    <tr><td>Сокет:</td><td id="motherboardSocket"></td></tr>
+                                    <tr><td>Тип памяти:</td><td id="motherboardRamType"></td></tr>
+                                    <tr><td>Слоты RAM:</td><td id="motherboardRamSlots"></td></tr>
+                                    <tr><td>Слоты PCI-E x16:</td><td id="motherboardPcieSlots"></td></tr>
+                                    <tr><td>Слоты M.2:</td><td id="motherboardM2Slots"></td></tr>
+                                    <tr><td>Слоты SATA:</td><td id="motherboardSataSlots"></td></tr>
+                                    <tr><td class="fw-bold">Стоимость:</td><td id="motherboardPrice"></td></tr>
+                                    <tr><td class="fw-bold">Оценка:</td><td id="motherboardScore"></td></tr>
+                                </table>
+                            </div>
+
+                            <!-- Оперативная память -->
+                            <div class="tab-pane fade" id="ramTab">
+                                <h5 id="ramName"></h5>
+                                <table class="table table-sm">
+                                    <tr><td>Производитель:</td><td id="ramManufacturer"></td></tr>
+                                    <tr><td>Тип памяти:</td><td id="ramType"></td></tr>
+                                    <tr><td>Объем:</td><td id="ramCapacity"></td></tr>
+                                    <tr><td>Частота:</td><td id="ramFrequency"></td></tr>
+                                    <tr><td>Количество модулей:</td><td id="ramModules"></td></tr>
+                                    <tr><td class="fw-bold">Стоимость:</td><td id="ramPrice"></td></tr>
+                                    <tr><td class="fw-bold">Оценка:</td><td id="ramScore"></td></tr>
+                                </table>
+                            </div>
+
+                            <!-- Видеокарта -->
+                            <div class="tab-pane fade" id="videocardTab">
+                                <h5 id="videocardName"></h5>
+                                <table class="table table-sm">
+                                    <tr><td>Производитель:</td><td id="videocardManufacturer"></td></tr>
+                                    <tr><td>Графический процессор:</td><td id="videocardGpu"></td></tr>
+                                    <tr><td>Объем памяти:</td><td id="videocardMemory"></td></tr>
+                                    <tr><td>Разрядность шины:</td><td id="videocardBusWidth"></td></tr>
+                                    <tr><td>Частота памяти:</td><td id="videocardMemoryClock"></td></tr>
+                                    <tr><td>Интерфейс:</td><td id="videocardInterface"></td></tr>
+                                    <tr><td>Доп. питание:</td><td id="videocardPower"></td></tr>
+                                    <tr><td class="fw-bold">Стоимость:</td><td id="videocardPrice"></td></tr>
+                                    <tr><td class="fw-bold">Оценка:</td><td id="videocardScore"></td></tr>
+                                </table>
+                            </div>
+
+                            <!-- Накопитель -->
+                            <div class="tab-pane fade" id="driveTab">
+                                <h5 id="driveName"></h5>
+                                <table class="table table-sm">
+                                    <tr><td>Производитель:</td><td id="driveManufacturer"></td></tr>
+                                    <tr><td>Тип накопителя:</td><td id="driveType"></td></tr>
+                                    <tr><td>Емкость:</td><td id="driveCapacity"></td></tr>
+                                    <tr><td>Интерфейс:</td><td id="driveInterface"></td></tr>
+                                    <tr><td>Скорость:</td><td id="driveReadSpeed"></td></tr>
+                                    <tr><td class="fw-bold">Стоимость:</td><td id="drivePrice"></td></tr>
+                                    <tr><td class="fw-bold">Оценка:</td><td id="driveScore"></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Сводная информация -->
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Общая информация:</h6>
+                                    <table class="table table-borderless table-sm">
+                                        <tr><td>Общая стоимость:</td><td id="totalPrice" class="fw-bold fs-5"></td></tr>
+                                        <tr><td>Тип сборки:</td><td id="pcPreset"></td></tr>
+                                        <tr>
+                                            <td>Общая оценка:</td>
+                                            <td>
+                                                <span id="totalStars" class="text-warning fs-5"></span>
+                                                <span id="totalScoreBadge" class="badge bg-primary ms-2"></span>
+                                            </td>
+                                        </tr>
+                                        <tr><td>Совместимость:</td><td><span class="badge bg-success">✓ Гарантирована</span></td></tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Оценки компонентов:</h6>
+                                    <div class="progress-stacked mb-1">
+                                        <!-- Прогресс-бары будут добавлены через JS -->
+                                    </div>
+                                    <div class="text-center mt-2">
+                                        <small class="text-muted">Цвета соответствуют оценкам компонентов</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .table-hover tbody tr {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .table-hover tbody tr:hover {
+                background-color: rgba(13, 110, 253, 0.1);
+                transform: translateX(5px);
+            }
+
+            .table-hover tbody tr.selected {
+                background-color: rgba(13, 110, 253, 0.2);
+                border-left: 4px solid #0d6efd;
+            }
+
+        .list-group-item.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        .progress {
+            border-radius: 10px;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+        }
+
+        .badge {
+            font-size: 0.85em;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            background: #0d6efd;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            background: #0d6efd;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Синхронизация range и input
+        const costInput = document.getElementById('cost');
+        const costRange = document.getElementById('costRange');
+
+        costInput.addEventListener('input', function() {
+            costRange.value = this.value;
+        });
+
+        costRange.addEventListener('input', function() {
+            costInput.value = this.value;
+        });
+
+        // Обработка формы
+        document.getElementById('pcBuildForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const selectedPreset = document.getElementById('selectedPreset').value;
+            const cost = parseFloat(document.getElementById('cost').value);
+
+            // Валидация формы
+            if (!selectedPreset) {
+                showMessage('Выберите тип сборки', 'warning');
+                document.getElementById('selectedPreset').focus();
+                return;
+            }
+
+            if (!cost || cost < 10000 || cost > 1000000) {
+                showMessage('Укажите бюджет от 10,000 до 1,000,000 руб.', 'warning');
+                document.getElementById('cost').focus();
+                return;
+            }
+
+            const formData = {
+                selectedPreset: selectedPreset,
+                cost: cost
+            };
+
+            console.log('Отправляем запрос:', formData);
+
+            // Показать прогресс бар
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('pcDetailsCard').style.display = 'none';
+
+            // Имитация прогресса для демонстрации
+            let progress = 0;
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressMessage = document.getElementById('progressMessage');
+
+            const progressInterval = setInterval(() => {
+                progress += 5;
+                if (progress > 90) {
+                    clearInterval(progressInterval);
+                    progressBar.style.width = '90%';
+                    progressText.textContent = '90%';
+                    progressMessage.textContent = 'Завершаем поиск...';
+                } else {
+                    progressBar.style.width = progress + '%';
+                    progressText.textContent = progress + '%';
+                }
+            }, 100);
+
+            try {
+                const response = await fetch('/api/pc/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Получен ответ:', response.status);
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Ошибка сервера');
+                }
+
+                // Завершить прогресс
+                clearInterval(progressInterval);
+                progressBar.style.width = '100%';
+                progressText.textContent = '100%';
+                progressMessage.textContent = 'Поиск завершен!';
+
+                // Проверяем, есть ли свойство results (для случая пустого результата)
+                let pcs = data;
+                if (data.results !== undefined) {
+                    pcs = data.results;
+                    if (data.message) {
+                        showMessage(data.message, 'info');
+                    }
+                }
+
+                // Скрыть прогресс через секунду
+                setTimeout(() => {
+                    document.getElementById('progressSection').style.display = 'none';
+                }, 1000);
+
+                // Показать результаты
+                displayResults(pcs);
+
+            } catch (error) {
+                console.error('Error:', error);
+                clearInterval(progressInterval);
+
+                // Скрыть прогресс
+                setTimeout(() => {
+                    document.getElementById('progressSection').style.display = 'none';
+                }, 500);
+
+                // Показать сообщение об ошибке
+                showMessage(`Ошибка: ${error.message}`, 'danger');
+            }
+        });
+
+        function displayResults(pcs) {
+            const tableBody = document.getElementById('pcTableBody');
+            if (!tableBody) {
+                console.error('Table body not found');
+                return;
+            }
+
+            tableBody.innerHTML = '';
+
+            if (!pcs || pcs.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="fas fa-search fa-2x mb-3"></i>
+                                <h5>Сборки не найдены</h5>
+                                <p class="mb-0">Попробуйте изменить параметры поиска или увеличить бюджет</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+
+                const resultsSection = document.getElementById('resultsSection');
+                if (resultsSection) {
+                    resultsSection.style.display = 'block';
+                }
+                return;
+            }
+
+            // Добавить сортировку по оценке (по убыванию)
+            pcs.sort((a, b) => (b.totalDefuzScore || 0) - (a.totalDefuzScore || 0));
+
+            pcs.forEach((pc, index) => {
+                const row = document.createElement('tr');
+                row.dataset.pcId = pc.id;
+
+                // Добавить звездочку для топ-3
+                let rankBadge = '';
+                if (index < 3) {
+                    const emojis = ['🥇', '🥈', '🥉'];
+                    rankBadge = `<span class="me-1">${emojis[index]}</span>`;
+                }
+
+                // Безопасное получение свойств
+                const cpu = pc.cpu || {};
+                const motherboard = pc.motherboard || {};
+                const ram = pc.ram || {};
+                const videoCard = pc.videoCard || {};
+                const drive = pc.drive || {};
+
+                // Вычисляем объем RAM если нужно
+                let ramCapacity = ram.capacity || (ram.singleModuleCapacity || 0) * (ram.countModules || 1);
+
+                // Нормализуем общую оценку
+                const normalizedScore = pc.totalDefuzScore || 0;
+
+                row.innerHTML = `
+                    <td class="fw-bold">${rankBadge}${pc.id}</td>
+                    <td>
+                        <span class="badge bg-info bg-opacity-10 text-info">${cpu.manufacturer || ''}</span>
+                        <div class="small">${cpu.name || '—'}</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-warning bg-opacity-10 text-warning">${motherboard.manufacturer || ''}</span>
+                        <div class="small">${motherboard.name || '—'}</div>
+                    </td>
+                    <td>
+                        <div>${ram.name || '—'}</div>
+                        <div class="small">
+                            <span class="badge bg-dark">${ramCapacity}GB</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-danger bg-opacity-10 text-danger">${videoCard.manufacturer || ''}</span>
+                        <div class="small">${videoCard.name || '—'}</div>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">${drive.manufacturer || ''}</span>
+                        <div class="small">${drive.name || '—'}</div>
+                    </td>
+                    <td class="text-end fw-bold">${formatPrice(pc.totalPrice)}</td>
+                    <td class="text-end">
+                        <div class="d-flex align-items-center justify-content-end">
+                            <div class="me-2 text-warning" title="${normalizedScore} из 5">
+                                ${getStarRating(pc.totalDefuzScore || 0)}
+                            </div>
+                            <span class="badge ${getScoreBadgeColor(parseFloat(normalizedScore))}">${normalizedScore}</span>
+                        </div>
+                    </td>
+                `;
+
+                row.addEventListener('click', () => {
+                    // Убрать выделение со всех строк
+                    document.querySelectorAll('#pcTableBody tr').forEach(r => {
+                        r.classList.remove('selected');
+                    });
+
+                    // Выделить текущую строку
+                    row.classList.add('selected');
+
+                    // Показать детали сборки
+                    displayPCDetails(pc);
+                });
+
+                tableBody.appendChild(row);
+            });
+
+            const resultsSection = document.getElementById('resultsSection');
+            if (resultsSection) {
+                resultsSection.style.display = 'block';
+            }
+        }
+
+        function displayPCDetails(pc) {
+            if (!pc) {
+                console.error('PC object is null or undefined');
+                return;
+            }
+
+            // Безопасное получение свойств
+            const cpu = pc.cpu || {};
+            const motherboard = pc.motherboard || {};
+            const ram = pc.ram || {};
+            const videoCard = pc.videoCard || {};
+            const drive = pc.drive || {};
+
+            // Функция для безопасной установки текста
+            function safeSetText(elementId, text) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.textContent = text;
+                } else {
+                    console.warn(`Element #${elementId} not found`);
+                }
+            }
+
+            // Функция для безопасной установки HTML
+            function safeSetHtml(elementId, html) {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.innerHTML = html;
+                } else {
+                    console.warn(`Element #${elementId} not found`);
+                }
+            }
+
+            // Установить ID
+            safeSetText('pcId', pc.id);
+            safeSetText('pcDetailsTitle', `Детали сборки #${pc.id}`);
+
+            // CPU
+            safeSetText('cpuName', cpu.name || '—');
+            safeSetText('cpuManufacturer', cpu.manufacturer || '—');
+            safeSetText('cpuSocket', cpu.socketName || '—');
+            safeSetText('cpuCores', cpu.countCores ? `${cpu.countCores} ядер` : '—');
+            safeSetText('cpuBaseClock', cpu.baseFrequency ? `${cpu.baseFrequency} МГц` : '—');
+            safeSetText('cpuRamType', cpu.ramTypeID ? `Тип ${cpu.ramTypeID}` : '—');
+            safeSetText('cpuPrice', formatPrice(cpu.price));
+            safeSetHtml('cpuScore', getScoreDisplay(pc.cpuDefuzScore || 0));
+
+            // Motherboard
+            safeSetText('motherboardName', motherboard.name || '—');
+            safeSetText('motherboardManufacturer', motherboard.manufacturer || '—');
+            safeSetText('motherboardFormFactor', motherboard.size || '—');
+            safeSetText('motherboardSocket', motherboard.socket || '—');
+            safeSetText('motherboardRamType', motherboard.ramTypeID ? `Тип ${motherboard.ramTypeID}` : '—');
+            safeSetText('motherboardRamSlots', motherboard.ramCountSlots || '—');
+            safeSetText('motherboardPcieSlots', motherboard.countPCIEX16Slots || '—');
+            safeSetText('motherboardM2Slots', motherboard.countM2Slots || '—');
+            safeSetText('motherboardSataSlots', motherboard.countSATASlots || '—');
+            safeSetText('motherboardPrice', formatPrice(motherboard.price));
+            safeSetHtml('motherboardScore', getScoreDisplay(pc.motherboardDefuzScore || 0));
+
+            // RAM
+            const ramCapacity = ram.capacity || ((ram.singleModuleCapacity || 0) * (ram.countModules || 1));
+            safeSetText('ramName', ram.name || '—');
+            safeSetText('ramManufacturer', ram.manufacturer || '—');
+            safeSetText('ramType', ram.ramTypeID ? `Тип ${ram.ramTypeID}` : '—');
+            safeSetText('ramCapacity', `${ramCapacity} GB`);
+            safeSetText('ramFrequency', ram.frequency ? `${ram.frequency} МГц` : '—');
+            safeSetText('ramModules', ram.countModules || '—');
+            safeSetText('ramPrice', formatPrice(ram.price));
+            safeSetHtml('ramScore', getScoreDisplay(pc.ramDefuzScore || 0));
+
+            // Video Card
+            safeSetText('videocardName', videoCard.name || '—');
+            safeSetText('videocardManufacturer', videoCard.manufacturer || '—');
+            safeSetText('videocardGpu', videoCard.model || '—');
+            safeSetText('videocardMemory', videoCard.capacityVideoMemory ? `${videoCard.capacityVideoMemory} GB` : '—');
+            safeSetText('videocardBusWidth', videoCard.maxThroughputCapacity ? `${videoCard.maxThroughputCapacity} ГБ/с` : '—');
+            safeSetText('videocardMemoryClock', videoCard.memoryFrequency ? `${videoCard.memoryFrequency} МГц` : '—');
+            safeSetText('videocardInterface', videoCard.pcieInterface || '—');
+            safeSetText('videocardPower', videoCard.recommendedBlockPower ? `${videoCard.recommendedBlockPower} W` : '—');
+            safeSetText('videocardPrice', formatPrice(videoCard.price));
+            safeSetHtml('videocardScore', getScoreDisplay(pc.videoCardDefuzScore || 0));
+
+            // Drive
+            safeSetText('driveName', drive.name || '—');
+            safeSetText('driveManufacturer', drive.manufacturer || '—');
+            safeSetText('driveType', drive.model || '—');
+            safeSetText('driveCapacity', drive.capacity ? `${drive.capacity} GB` : '—');
+            safeSetText('driveInterface', drive.connectionInterface || '—');
+            safeSetText('driveReadSpeed', drive.speedData ? `${drive.speedData} МБ/с` : '—');
+            safeSetText('drivePrice', formatPrice(drive.price));
+            safeSetHtml('driveScore', getScoreDisplay(pc.driveDefuzScore || 0));
+
+            // Общая информация
+            safeSetText('totalPrice', formatPrice(pc.totalPrice));
+            safeSetText('pcPreset', document.getElementById('selectedPreset').value);
+
+            const totalScore = pc.totalDefuzScore || 0;
+            const normalizedTotalScore = totalScore;
+            safeSetText('totalScoreBadge', `Общая оценка: ${normalizedTotalScore}/5`);
+            safeSetHtml('totalStars', getStarRating(totalScore));
+
+            // Обновить прогресс-бар оценок компонентов
+            updateScoreVisualization(pc);
+
+            // Показать карточку
+            const pcDetailsCard = document.getElementById('pcDetailsCard');
+            if (pcDetailsCard) {
+                pcDetailsCard.style.display = 'block';
+
+                // Прокрутить к карточке
+                pcDetailsCard.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function updateScoreVisualization(pc) {
+            // Нормализуем оценки к диапазону 1-5
+            const scores = [
+                { name: 'CPU', value: pc.cpuDefuzScore || 0, color: 'bg-info' },
+                { name: 'MB', value: pc.motherboardDefuzScore || 0, color: 'bg-warning' },
+                { name: 'RAM', value: pc.ramDefuzScore || 0, color: 'bg-success' },
+                { name: 'GPU', value: pc.videoCardDefuzScore || 0, color: 'bg-danger' },
+                { name: 'SSD', value: pc.driveDefuzScore || 0, color: 'bg-secondary' }
+            ];
+
+            const container = document.querySelector('.progress-stacked');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            scores.forEach(score => {
+                const progressDiv = document.createElement('div');
+                progressDiv.className = 'progress';
+                progressDiv.style.width = '20%';
+                progressDiv.setAttribute('role', 'progressbar');
+                progressDiv.setAttribute('aria-valuenow', score.value);
+                progressDiv.setAttribute('aria-valuemin', '1');
+                progressDiv.setAttribute('aria-valuemax', '5');
+
+                // Преобразуем 1-5 в проценты для ширины
+                const percentage = ((parseFloat(score.value) - 1) / 4) * 100;
+
+                const barDiv = document.createElement('div');
+                barDiv.className = `progress-bar ${score.color}`;
+                barDiv.style.width = `${percentage}%`;
+                barDiv.textContent = score.name;
+                barDiv.title = `${score.name}: ${score.value}/5`;
+
+                progressDiv.appendChild(barDiv);
+                container.appendChild(progressDiv);
+            });
+        }
+
+        function getScoreDisplay(score) {
+            const normalizedScore = score;
+            const percentage = ((parseFloat(normalizedScore) - 1) / 4) * 100; // Преобразуем 1-5 в 0-100%
+            const color = getScoreColor(parseFloat(normalizedScore));
+
+            return `
+                <div class="d-flex align-items-center">
+                    <div class="me-2" title="${normalizedScore} из 5">
+                        ${getStarRating(score)}
+                    </div>
+                    <div class="me-2 flex-grow-1">
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar ${color}" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                    <span class="badge ${getScoreBadgeColor(parseFloat(normalizedScore))}">${normalizedScore}</span>
+                </div>
+            `;
+        }
+
+        function getScoreColor(score) {
+            // Теперь score в диапазоне 1-5
+            if (score >= 4) return 'bg-success';
+            if (score >= 3) return 'bg-info';
+            if (score >= 2) return 'bg-warning';
+            return 'bg-danger';
+        }
+
+        function getScoreBadgeColor(score) {
+            // Теперь score в диапазоне 1-5
+            if (score >= 4) return 'bg-success';
+            if (score >= 3) return 'bg-info';
+            if (score >= 2) return 'bg-warning';
+            return 'bg-danger';
+        }
+
+        function formatPrice(price) {
+            if (!price) return '0 ₽';
+            return new Intl.NumberFormat('ru-RU').format(Math.round(price)) + ' ₽';
+        }
+
+        // Функция для преобразования оценки к диапазону 1-5
+        function normalizeScore(score) {
+            if (!score && score !== 0) return 0;
+
+            // Предполагаем, что оригинальные оценки в диапазоне 0-100
+            // Преобразуем к 1-5
+            const normalized = 1 + (score / 100) * 4;
+
+            // Ограничиваем 1-5 и округляем до 2 знаков
+            return Math.min(Math.max(normalized, 1), 5).toFixed(2);
+        }
+
+        // Функция для отображения оценки в звездах
+        function getStarRating(score) {
+            const normalized = parseFloat(score);
+            const fullStars = Math.floor(normalized);
+            const hasHalfStar = normalized % 1 >= 0.5;
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '★';
+            if (hasHalfStar) stars += '☆';
+            for (let i = 0; i < emptyStars; i++) stars += '☆';
+
+            return `<span class="text-warning" title="${normalized}">${stars}</span>`;
+        }
+
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Установить начальные значения
+            if (!costInput.value || costInput.value < 10000) {
+                costInput.value = 50000;
+                costRange.value = 50000;
+            }
+
+            // Инициализация Bootstrap компонентов
+            if (typeof bootstrap !== 'undefined') {
+                const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            }
+
+            // Добавить обработчик для отладки
+            document.getElementById('searchBtn').addEventListener('click', function(e) {
+                console.log('Кнопка поиска нажата');
+            });
+        });
+    </script>
+}

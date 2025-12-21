@@ -1,5 +1,6 @@
 ﻿using DiplomMagistrProject.Application.Data;
 using DiplomMagistrProject.Application.Models;
+using DiplomMagistrProject.Application.Models.Components.CPU;
 using DiplomMagistrProject.Application.Models.Components.Drives;
 using DiplomMagistrProject.Application.Services.Fuzzy;
 using Microsoft.EntityFrameworkCore;
@@ -19,29 +20,15 @@ namespace DiplomMagistrProject.Application.Services.Drive
 
         public async Task<DriveSpeedDataTransferEntity> Add(int value)
         {
-            int? max = await GetMax();
-            int? min = await GetMin();
-            if (!max.HasValue)
-            {
-                max = value;
-                min = value;
-            }
-            int maxValue = max.Value;
-            int minValue = min.Value;
-            bool isChangedEdges = SetMaxMinEdges(ref maxValue, ref minValue, value);
-            _fuzzyService.SetMaxMin(maxValue, minValue);
-            if (isChangedEdges)
-            {
-                await Reassessment(maxValue, minValue);
-            }
-            ScoredEntity score = _fuzzyService.Fuzzify(value);
-            DriveSpeedDataTransferEntity addValue = new DriveSpeedDataTransferEntity()
+            var score = new ScoredEntity();
+            var addValue = new DriveSpeedDataTransferEntity()
             {
                 Value = value,
             };
             addValue.SetScore(score);
             _context.DriveDataTransferSpeeds.Add(addValue);
             await _context.SaveChangesAsync();
+            await Reassessment(value);
             return addValue;
         }
 
@@ -62,8 +49,11 @@ namespace DiplomMagistrProject.Application.Services.Drive
             return await Add(value);
         }
 
-        public async Task Reassessment(int max, int min)
+        public async Task Reassessment(int value)
         {
+            int max = (await GetMax()) ?? value;
+            int min = (await GetMin()) ?? value;
+            _fuzzyService.SetMaxMin(max, min);
             foreach (var item in _context.DriveDataTransferSpeeds)
             {
                 item.SetScore(_fuzzyService.Fuzzify(item.Value));

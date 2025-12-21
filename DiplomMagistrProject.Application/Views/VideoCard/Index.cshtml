@@ -44,7 +44,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="gpuId" class="form-label">Видеочип *</label>
+                                <label for="gpuID" class="form-label">Видеочип *</label>
                                 <select class="form-select" id="gpuId" name="SelectedItem.GPUID" required>
                                     <option value="">Выберите видеочип</option>
                                     @if (Model.GPUs != null)
@@ -93,14 +93,14 @@
                             <div class="col-md-4">
                                 <label for="capacityVideoMemory" class="form-label">Объём видеопамяти (МБ)*</label>
                                 <input type="number" class="form-control" id="capacityVideoMemory" name="SelectedItem.CapacityVideoMemory"
-                                       min="0" max="10000" value="@(Model.SelectedItem?.CapacityVideoMemory)" required>
+                                       min="0" max="1000000" value="@(Model.SelectedItem?.CapacityVideoMemory)" required>
                             </div>
 
                             <!-- Максимальная пропускная способность -->
                             <div class="col-md-4">
                                 <label for="maxThroughputCapacity" class="form-label">Пропускная способность (ГБ/сек) *</label>
                                 <input type="number" class="form-control" id="maxThroughputCapacity" name="SelectedItem.MaxThroughputCapacity"
-                                       min="0" max="10000" value="@(Model.SelectedItem?.MaxThroughputCapacity)" required>
+                                       min="0" max="1000000" value="@(Model.SelectedItem?.MaxThroughputCapacity)" required>
                             </div>
 
                             <!-- Частота памяти -->

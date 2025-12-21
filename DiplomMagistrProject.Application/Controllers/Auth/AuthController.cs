@@ -35,7 +35,7 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
             if (!isRegisted)
             {
                 ViewBag.Error = "Пользователь с таким kогином уже существует";
-                return View();
+                return View(viewModel);
             }
             //var user = await _userService.Login(viewModel.Login, viewModel.Password);
             //if (user == null)
@@ -66,7 +66,7 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
                 if (user == null)
                 {
                     ViewBag.Error = "Неверный логин и/или пароль";
-                    return View();
+                    return View(viewModel);
                 }
                 await SetDataToHTTPContext(user);
                 return RedirectToAction("Index", "PCBuild");

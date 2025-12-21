@@ -6,27 +6,29 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.CPU
 {
     public class CPUInfoViewModel
     {
-        public int ID { get; }
-        public string Name { get; } = string.Empty;
-        public string Manufacturer { get; } = string.Empty;
-        public string Model { get; } = string.Empty;
-        public string SocketName { get; } = string.Empty;
-        public int CountCores { get; } = 0;
-        public ScoreCoefficiented CountCoresScore { get; } = null!;
-        public int CountThreads { get;} = 0;
-        public ScoreCoefficiented CountThreadsScore { get; } = null!;
-        public int BaseFrequency { get; } = 0;
-        public ScoreCoefficiented BaseFrequencyScore { get; } = null!;
-        public int RAMTypeID { get;  }
-        public ScoreCoefficiented RAMTypeScore { get; } = null!;
-        public Score TotalScore { get; } = null!;
-
+        public int ID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Manufacturer { get; set; } = string.Empty;
+        public string Model { get; set; } = string.Empty;
+        public string SocketName { get; set; } = string.Empty;
+        public int CountCores { get; set; } = 0;
+        public ScoreCoefficiented CountCoresScore { get; set; } = null!;
+        public int CountThreads { get; set;} = 0;
+        public ScoreCoefficiented CountThreadsScore { get; set; } = null!;
+        public int BaseFrequency { get; set; } = 0;
+        public ScoreCoefficiented BaseFrequencyScore { get; set; } = null!;
+        public int RAMTypeID { get; set;  }
+        public ScoreCoefficiented RAMTypeScore { get; set; } = null!;
+        public double Price { get; set; } = 0;
+        public ScoreCoefficiented PriceScore { get; set; } = null!;
+        public Score TotalScore { get; set; } = null!;
         public CPUInfoViewModel()
         {
             CountCoresScore = new ScoreCoefficiented(new Score(), 1);
             CountThreadsScore = new ScoreCoefficiented(new Score(), 1);
             BaseFrequencyScore = new ScoreCoefficiented(new Score(), 1);
             RAMTypeScore = new ScoreCoefficiented(new Score(), 1);
+            PriceScore = new ScoreCoefficiented(new Score(), 1);
         }
 
         public CPUInfoViewModel(CPUDTO dto)
@@ -44,6 +46,8 @@ namespace DiplomMagistrProject.Application.ViewModels.Business.PCComponents.CPU
             BaseFrequencyScore = new ScoreCoefficiented(dto.BaseFrequencyScore, 0.8);
             RAMTypeID = dto.RAMTypeID;
             RAMTypeScore = new ScoreCoefficiented(dto.RAMTypeScore, 0.5);
+            Price = dto.Price;
+            PriceScore = new ScoreCoefficiented(dto.PriceScore, 0.5);
             TotalScore = ReassessmentHelper.Help(CountCoresScore, CountThreadsScore, BaseFrequencyScore, RAMTypeScore);
         }
     }
