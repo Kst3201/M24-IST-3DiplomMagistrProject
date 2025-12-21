@@ -28,5 +28,4 @@ RUN dotnet publish "./DiplomMagistrProject.Application.csproj" -c $BUILD_CONFIGU
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY --from=publish /app/publish/Migrations ./Migrations
-ENTRYPOINT ["sh", "-c", "dotnet ef database update --verbose && dotnet DiplomMagistrProject.Application.dll"]
+ENTRYPOINT ["dotnet", "DiplomMagistrProject.Application.dll"]

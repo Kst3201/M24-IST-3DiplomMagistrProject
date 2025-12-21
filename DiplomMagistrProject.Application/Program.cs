@@ -1,4 +1,5 @@
 using DiplomMagistrProject.Application.Data;
+using DiplomMagistrProject.Application.Models.Auth;
 using DiplomMagistrProject.Application.Services.Auth;
 using DiplomMagistrProject.Application.Services.CPU;
 using DiplomMagistrProject.Application.Services.Drive;
@@ -90,4 +91,48 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=PCBuild}/{action=Index}/{id?}");
 
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<UpgradePCApplicationContext>();
+
+    try
+    {
+        // ѕровер€ем наличие таблицы __EFMigrationsHistory (она создаетс€ EF Core)
+        var canConnect = await dbContext.Database.CanConnectAsync();
+        Console.WriteLine($"Database connection: {canConnect}");
+
+        if (canConnect)
+        {
+            // ѕолучаем список примененных миграций
+            var appliedMigrations = await dbContext.Database.GetAppliedMigrationsAsync();
+            Console.WriteLine($"Applied migrations: {string.Join(", ", appliedMigrations)}");
+
+            // ѕолучаем список ожидающих миграций
+            var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+            Console.WriteLine($"Pending migrations: {pendingMigrations.Count()}");
+
+            // ≈сли есть ожидающие миграции - примен€ем их
+            if (pendingMigrations.Any())
+            {
+                Console.WriteLine($"Applying {pendingMigrations.Count()} migrations...");
+                await dbContext.Database.MigrateAsync();
+                Console.WriteLine("Migrations applied successfully!");
+            }
+            else
+            {
+                Console.WriteLine("No pending migrations.");
+            }
+        }
+        else
+        {
+            Console.WriteLine("WARNING: Cannot connect to database. Migrations will be skipped.");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"ERROR during migrations: {ex.Message}");
+        Console.WriteLine($"Full error: {ex}");
+        // Ќе завершаем приложение - продолжаем работу
+    }
+}
 app.Run();
