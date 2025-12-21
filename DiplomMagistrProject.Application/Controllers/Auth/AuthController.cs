@@ -13,6 +13,9 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
     public class AuthController : Controller
     {
         private readonly IUserService _userService;
+        private static List<RoleEntity> _cachedRoles; // Статическое кэширование ролей
+        private static readonly object _lock = new object();
+        private static DateTime _lastCacheTime = DateTime.MinValue;
 
         public AuthController(IUserService service)
         {
@@ -23,27 +26,41 @@ namespace DiplomMagistrProject.Application.Controllers.Auth
         public async Task<IActionResult> Register()
         {
             UserRegistViewModel viewModel = new UserRegistViewModel();
-            viewModel.RoleList = (await _userService.GetRolesForRegist()).ToList();
+
+            // Кэшируем роли на 5 минут
+            if (_cachedRoles == null || DateTime.UtcNow - _lastCacheTime > TimeSpan.FromMinutes(5))
+            {
+                lock (_lock)
+                {
+                    if (_cachedRoles == null || DateTime.UtcNow - _lastCacheTime > TimeSpan.FromMinutes(5))
+                    {
+                        _cachedRoles = _userService.GetRolesForRegist().Result.ToList();
+                        _lastCacheTime = DateTime.UtcNow;
+                    }
+                }
+            }
+
+            viewModel.RoleList = _cachedRoles;
             return View(viewModel);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async  Task<IActionResult> Register(UserRegistViewModel viewModel)
+        public async Task<IActionResult> Register(UserRegistViewModel viewModel)
         {
-            var isRegisted = await _userService.Register(viewModel.Login, viewModel.Password, viewModel.RoleID);
-            if (!isRegisted)
+            // Не грузим роли при POST-запросе
+            if (!ModelState.IsValid)
             {
-                ViewBag.Error = "Пользователь с таким kогином уже существует";
                 return View(viewModel);
             }
-            //var user = await _userService.Login(viewModel.Login, viewModel.Password);
-            //if (user == null)
-            //{
-            //    ViewBag.Error = $"Не удалось зарегистрировать пользователя с таким логином: {viewModel.Login}";
-            //    return View();
-            //}
-            //SetDataToHTTPContext(user);
+
+            var isRegistered = await _userService.Register(viewModel.Login, viewModel.Password, viewModel.RoleID);
+            if (!isRegistered)
+            {
+                ViewBag.Error = "Пользователь с таким логином уже существует";
+                return View(viewModel);
+            }
+
             return RedirectToAction("Login");
         }
 
